@@ -6,7 +6,7 @@ import { Label } from "@/shared/components/ui/label";
 import { Button } from "@/shared/components/ui/button";
 import { Profile, UserRole } from "@/shared/types/Roletype";
 import ProfileInputsHook from "@/shared/hooks/ProfileInputsHook";
-import { calcAge } from "@/role/admin/utils/utils";
+
 import {
   Select,
   SelectContent,
@@ -14,6 +14,7 @@ import {
   SelectTrigger,
   SelectValue,
 } from "@/shared/components/ui/select";
+import { calcAge } from "@/shared/utils/handlers";
 
 interface ProfileInputsProps {
   profile: Profile;

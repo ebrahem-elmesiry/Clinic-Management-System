@@ -1,3 +1,5 @@
+import { Gender } from "@/shared/types/Roletype";
+
 export type VisitStatusValue =
   | "pending"
   | "completed"
@@ -8,7 +10,7 @@ export interface TodayAppointment {
   id: number;
   patient: string;
   age: number;
-  gender: "Male" | "Female";
+  gender: Gender;
   phone: string;
   specialty: string;
   reason: string;

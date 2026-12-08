@@ -56,14 +56,12 @@ export default function AddNewAppointmentModal(
         props.onOpenChange?.(isOpen);
       }}
     >
-      {props.showTrigger && (
-        <DialogTrigger asChild>
-          <Button>
-            <Plus className="w-5 h-5 mr-2" />
-            New Appointment
-          </Button>
-        </DialogTrigger>
-      )}
+      <DialogTrigger asChild>
+        <Button>
+          <Plus className="w-5 h-5 mr-2" />
+          New Appointment
+        </Button>
+      </DialogTrigger>
       <DialogContent className="max-w-md max-h-[calc(100dvh-2rem)] overflow-y-auto">
         <DialogHeader>
           <DialogTitle>Schedule New Appointment</DialogTitle>

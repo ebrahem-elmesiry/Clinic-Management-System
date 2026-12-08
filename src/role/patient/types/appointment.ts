@@ -11,7 +11,6 @@ export interface UseAddNewAppointmentProps {
     specialtyId: string;
     appointmentType: string;
   };
-  showTrigger?: boolean;
   onSchedule?: (data: FollowUpAppointment) => void;
   clinicInfo: ClinicType;
   setAppointmentsDB: Dispatch<SetStateAction<Appointment[]>>;

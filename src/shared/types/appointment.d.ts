@@ -45,7 +45,6 @@ export interface AppointmentMonth {
 
 export interface ClinicType extends ClinicInfoType {
   id: string;
-  owner_id: string;
 }
 
 export interface Appointment {
@@ -64,9 +63,4 @@ export interface AppointmentMonth {
   start: string;
   end: string;
   appointments: Appointment[];
-}
-
-export interface ClinicType extends ClinicInfoType {
-  id: string;
-  owner_id: string;
 }

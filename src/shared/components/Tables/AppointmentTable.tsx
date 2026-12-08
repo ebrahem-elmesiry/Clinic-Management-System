@@ -4,7 +4,7 @@ import { Button } from "@/shared/components/ui/button";
 import { User } from "lucide-react";
 import StatusBadge from "@/shared/components/Appointments/StatusBadge";
 import { Appointment } from "@/shared/types/appointment";
-import { handleTime } from "@/utils/handlers";
+import { handleTime } from "@/shared/utils/handlers";
 import { useAuth } from "@/providers/AuthProvider";
 
 interface AppointmentTableProps {

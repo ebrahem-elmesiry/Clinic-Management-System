@@ -12,12 +12,13 @@ import {
   UserRole,
 } from "@/shared/types/Roletype";
 import { isAdminProfile, isDoctorProfile, isPatientProfile } from "@/lib/utils";
-import { calcAge } from "@/role/admin/utils/utils";
+
 import {
   adminProfileSchema,
   doctorProfileSchema,
   patientProfileSchema,
 } from "../validations/validations";
+import { calcAge } from "../utils/handlers";
 
 export default function ProfileInputsHook(
   profile: Profile,

@@ -25,7 +25,6 @@ export default function RootLayout({ children }: { children: ReactNode }) {
   const clinicInfoS: ClinicType = {
     id: "clinic_id",
     name: "HealthCare Clinic",
-    owner_id: "owner_id",
     working_days: [6, 0, 1, 2, 3, 4],
     openingTime: "09:00",
     closingTime: "17:00",

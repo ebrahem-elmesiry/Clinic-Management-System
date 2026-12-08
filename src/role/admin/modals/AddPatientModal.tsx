@@ -21,7 +21,7 @@ import { Dispatch, SetStateAction, useState } from "react";
 import { AddPatientForm, PatientProfile } from "@/shared/types/patientRecords";
 import { toast } from "sonner";
 import { FormData, patientSchema } from "../validations/settings/validation";
-import { calcAge } from "../utils/utils";
+import { calcAge } from "@/shared/utils/handlers";
 
 interface Props {
   setPatientProfiles: Dispatch<SetStateAction<PatientProfile[]>>;

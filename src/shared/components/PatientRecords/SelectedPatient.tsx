@@ -3,8 +3,9 @@
 import { User, ChevronRight } from "lucide-react";
 import { Input } from "@/shared/components/ui/input";
 import { PatientProfile } from "@/shared/types/patientRecords";
-import { formatLastVisit } from "@/utils/formatLastVisit";
+
 import { PatientSearchResultsSkeleton } from "./skeletons";
+import formatLastVisit from "@/shared/utils/formatLastVisit";
 
 interface SelectedPatientProps {
   selectedPatientId: string | null;
