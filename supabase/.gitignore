@@ -1,0 +1,14 @@
+# Supabase
+.branches
+.temp
+# Test outputs
+tests/*_output.txt
+
+# Studio scratch snippets
+snippets/
+
+# dotenvx
+.env.keys
+.env.local
+.env.*.local
+

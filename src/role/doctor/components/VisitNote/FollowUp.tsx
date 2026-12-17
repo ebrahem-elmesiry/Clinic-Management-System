@@ -71,7 +71,6 @@ export default function FollowUp({
         onSchedule={onSchedule}
         open={modalOpen}
         onOpenChange={setModalOpen}
-        showTrigger={false}
         prefill={prefill}
         clinicInfo={clinicInfo}
         setAppointmentsDB={setAppointmentsDB}
