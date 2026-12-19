@@ -2,7 +2,6 @@
 
 import { Tabs, TabsList, TabsTrigger } from "@/shared/components/ui/tabs";
 import AuthTitle from "./AuthTitle";
-import RoleSelection from "./RoleSelection";
 import LogIn from "./LogIn";
 import Register from "./Register";
 import { AuthRightSideProps } from "../types/types";
@@ -10,14 +9,9 @@ import { AuthRightSideProps } from "../types/types";
 export default function AuthRightSide({
   isLogin,
   setIsLogin,
-  selectedRole,
-  setSelectedRole,
-  fullName,
-  setFullName,
-  email,
-  setEmail,
-  password,
-  setPassword,
+  form,
+  updateForm,
+  pending,
   handleSubmit,
 }: AuthRightSideProps) {
   return (
@@ -25,11 +19,6 @@ export default function AuthRightSide({
       <div className="w-full max-w-md">
         <div className="bg-white dark:bg-gray-800 rounded-2xl shadow-xl p-8">
           <AuthTitle isLogin={isLogin} />
-
-          <RoleSelection
-            selectedRole={selectedRole}
-            setSelectedRole={setSelectedRole}
-          />
 
           <Tabs
             value={isLogin ? "login" : "register"}
@@ -42,20 +31,16 @@ export default function AuthRightSide({
             </TabsList>
 
             <LogIn
-              email={email}
-              setEmail={setEmail}
-              password={password}
-              setPassword={setPassword}
+              form={form}
+              updateForm={updateForm}
+              pending={pending}
               onSubmit={handleSubmit}
             />
 
             <Register
-              fullName={fullName}
-              setFullName={setFullName}
-              email={email}
-              setEmail={setEmail}
-              password={password}
-              setPassword={setPassword}
+              form={form}
+              updateForm={updateForm}
+              pending={pending}
               onSubmit={handleSubmit}
             />
           </Tabs>

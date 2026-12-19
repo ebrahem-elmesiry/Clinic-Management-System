@@ -12,13 +12,25 @@ const passwordSchema = z
   .min(8, "Password must be at least 8 characters")
   .max(72, "Password is too long");
 
-const uuidSchema = z.string().uuid("Invalid id");
+const uuidSchema = z.uuid("Invalid id");
 
-const PHONE_REGEX = /^\+20(10|11|12|15)[0-9]{8}$/;
+export const PHONE_REGEX = /^\+20(10|11|12|15)[0-9]{8}$/;
+// Local Egyptian number, with optional leading 0 (e.g. 1012345678 / 01012345678).
+const LOCAL_PHONE_REGEX = /^0?(10|11|12|15)[0-9]{8}$/;
+
+/** Returns the full +20 phone when the input is a phone number, otherwise null. */
+export function normalizePhone(value: string): string | null {
+  const phone = value.trim();
+  if (PHONE_REGEX.test(phone)) return phone;
+  if (LOCAL_PHONE_REGEX.test(phone)) {
+    return `+20${phone.replace(/^0/, "")}`;
+  }
+  return null;
+}
 const phoneSchema = z
   .string()
   .trim()
-  .regex(PHONE_REGEX, "Phone number must use the format +201XXXXXXXXX");
+  .regex(PHONE_REGEX, "Enter a valid phone number");
 
 const dateSchema = z
   .string()
@@ -47,7 +59,7 @@ export const createPatientSchema = z.object({
 
 export const createDoctorSchema = z.object({
   name: nameSchema,
-  email: z.string().trim().email("Invalid email address"),
+  email: z.email("Invalid email address").trim(),
   password: passwordSchema,
   specialtyId: uuidSchema,
 });

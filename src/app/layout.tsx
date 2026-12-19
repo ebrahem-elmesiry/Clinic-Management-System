@@ -1,9 +1,7 @@
 import type { Metadata } from "next";
 import type { ReactNode } from "react";
-import { AuthProvider } from "@/providers/AuthProvider";
 import "./globals.css";
 import Providers from "./providers/Providers";
-import { Gender, UserRole } from "@/shared/types/Roletype";
 import { AppointmentProvider } from "@/shared/context/AppointmentContext";
 import { ClinicType } from "@/shared/types/appointment";
 
@@ -14,14 +12,6 @@ export const metadata: Metadata = {
 };
 
 export default function RootLayout({ children }: { children: ReactNode }) {
-  const profile = {
-    id: "123",
-    name: "Ebrahem Ahmed",
-    role: "admin" as UserRole,
-    gender: "Male" as Gender,
-    age: 20,
-    bloodGroup: "O+",
-  };
   const clinicInfoS: ClinicType = {
     id: "clinic_id",
     name: "HealthCare Clinic",
@@ -36,11 +26,9 @@ export default function RootLayout({ children }: { children: ReactNode }) {
   return (
     <html lang="en" suppressHydrationWarning>
       <body className="antialiased">
-        <AuthProvider profile={profile}>
-          <AppointmentProvider clinicInfoS={clinicInfoS}>
-            <Providers>{children}</Providers>
-          </AppointmentProvider>
-        </AuthProvider>
+        <AppointmentProvider clinicInfoS={clinicInfoS}>
+          <Providers>{children}</Providers>
+        </AppointmentProvider>
       </body>
     </html>
   );

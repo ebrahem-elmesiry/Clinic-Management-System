@@ -9,14 +9,9 @@ import {
 import { useAuth } from "@/providers/AuthProvider";
 
 export default function ProfileMenu() {
-  const { role } = useAuth();
+  const { role, profile } = useAuth();
 
-  const userName =
-    role === "doctor"
-      ? "Dr. Sarah Johnson"
-      : role === "admin"
-        ? "Admin User"
-        : "John Doe";
+  const userName = profile.name;
 
   return (
     <Popover>

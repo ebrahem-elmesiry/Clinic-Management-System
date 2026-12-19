@@ -8,27 +8,29 @@ import { TabsContent } from "@/shared/components/ui/tabs";
 import { LogInProps } from "../types/types";
 
 export default function LogIn({
-  email,
-  setEmail,
-  password,
-  setPassword,
+  form,
+  updateForm,
+  pending,
   onSubmit,
 }: LogInProps) {
   return (
     <TabsContent value="login">
       <form onSubmit={onSubmit} className="space-y-4" noValidate>
         <div>
-          <Label htmlFor="email" className="text-gray-700 dark:text-gray-300">
-            Email Address
+          <Label
+            htmlFor="identifier"
+            className="text-gray-700 dark:text-gray-300"
+          >
+            Email or Phone Number
           </Label>
           <div className="relative mt-2">
             <Mail className="absolute left-3 top-1/2 -translate-y-1/2 w-5 h-5 text-gray-400 dark:text-gray-500" />
             <Input
-              id="email"
-              type="email"
-              placeholder="doctor@example.com"
-              value={email}
-              onChange={(e) => setEmail(e.target.value)}
+              id="identifier"
+              type="text"
+              placeholder="you@example.com or 01012345678"
+              value={form.identifier}
+              onChange={(e) => updateForm("identifier", e.target.value)}
               className="pl-10"
             />
           </div>
@@ -47,33 +49,19 @@ export default function LogIn({
               id="password"
               type="password"
               placeholder="••••••••"
-              value={password}
-              onChange={(e) => setPassword(e.target.value)}
+              value={form.password}
+              onChange={(e) => updateForm("password", e.target.value)}
               className="pl-10"
             />
           </div>
         </div>
 
-        <div className="flex items-center justify-between">
-          <label className="flex items-center gap-2">
-            <input
-              type="checkbox"
-              className="rounded border-gray-300 dark:border-gray-600"
-            />
-            <span className="text-sm text-gray-600 dark:text-gray-400">
-              Remember me
-            </span>
-          </label>
-          <button
-            type="button"
-            className="text-sm text-blue-600 dark:text-blue-400 hover:text-blue-700 dark:hover:text-blue-300"
-          >
-            Forgot password?
-          </button>
-        </div>
+        <Button variant={"link"} type="button" className="pl-0">
+          Forgot password?
+        </Button>
 
-        <Button type="submit" className="w-full">
-          Sign In
+        <Button type="submit" className="w-full" disabled={pending}>
+          {pending ? "Signing in..." : "Sign In"}
         </Button>
       </form>
     </TabsContent>

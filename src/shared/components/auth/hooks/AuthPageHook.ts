@@ -1,77 +1,95 @@
 "use client";
 
-import { useState } from "react";
-import { useRouter } from "next/navigation";
+import { useEffect, useState } from "react";
 import { toast } from "sonner";
-import { useAuth } from "@/providers/AuthProvider";
-import { UserRole } from "@/shared/types/Roletype";
+import { signIn, signUpPatient } from "@/app/login/actions";
+import { DEFAULT_PHONE_COUNTRY_CODE } from "@/shared/constants/phone";
 import { loginSchema, registerSchema } from "../validation/validation";
+import type { AuthForm, UpdateAuthForm } from "../types/types";
 
-interface FormErrors {
-  fullName?: string;
-  email?: string;
-  password?: string;
-  confirmPassword?: string;
-}
-
-const roleHome: Record<UserRole, string> = {
-  doctor: "/doctor/dashboard",
-  admin: "/admin/dashboard",
-  patient: "/patient/dashboard",
+const EMPTY_FORM: AuthForm = {
+  fullName: "",
+  identifier: "",
+  phoneCountryCode: DEFAULT_PHONE_COUNTRY_CODE,
+  phone: "",
+  dateOfBirth: "",
+  gender: "male",
+  password: "",
 };
 
-export default function useAuthPageHook() {
-  const { login } = useAuth();
-  const router = useRouter();
-
+export default function useAuthPageHook(initialError?: string) {
+  const [form, setForm] = useState<AuthForm>(EMPTY_FORM);
   const [isLogin, setIsLogin] = useState(true);
-  const [selectedRole, setSelectedRole] = useState<UserRole>("doctor");
-  const [fullName, setFullName] = useState("");
-  const [email, setEmail] = useState("");
-  const [password, setPassword] = useState("");
+  const [pending, setPending] = useState(false);
 
-  function handleSubmit(e: React.FormEvent) {
+  useEffect(() => {
+    if (initialError) {
+      toast.error(initialError);
+    }
+  }, [initialError]);
+
+  const updateForm: UpdateAuthForm = (field, value) => {
+    setForm((prev) => ({ ...prev, [field]: value }));
+  };
+
+  async function handleSubmit(e: React.FormEvent) {
     e.preventDefault();
+    if (pending) return;
 
     if (isLogin) {
-      // const result = loginSchema.safeParse({ email, password });
-      // if (!result.success) {
-      //   toast.error(result.error.issues[0].message);
-      //   return;
-      // }
+      const result = loginSchema.safeParse({
+        identifier: form.identifier,
+        password: form.password,
+      });
+      if (!result.success) {
+        toast.error(result.error.issues[0].message);
+        return;
+      }
 
-      login(selectedRole);
-      router.push(roleHome[selectedRole]);
-      toast.success("Welcome back!");
+      setPending(true);
+      const response = await signIn({
+        identifier: result.data.identifier,
+        password: result.data.password,
+      });
+      if (response?.error) {
+        toast.error(response.error);
+        setPending(false);
+      }
       return;
     }
 
     const result = registerSchema.safeParse({
-      fullName,
-      email,
-      password,
+      fullName: form.fullName,
+      phone: form.phone,
+      dateOfBirth: form.dateOfBirth,
+      gender: form.gender,
+      password: form.password,
     });
     if (!result.success) {
       toast.error(result.error.issues[0].message);
       return;
     }
 
-    login(selectedRole);
-    router.push(roleHome[selectedRole]);
-    toast.success("Account created successfully.");
+    setPending(true);
+    const response = await signUpPatient({
+      name: result.data.fullName,
+      phone: `${form.phoneCountryCode}${result.data.phone}`,
+      password: result.data.password,
+      dateOfBirth: result.data.dateOfBirth,
+      gender: result.data.gender,
+    });
+    if (response?.error) {
+      toast.error(response.error);
+      setPending(false);
+    }
   }
 
   return {
+    form,
+    updateForm,
     isLogin,
     setIsLogin,
-    selectedRole,
-    setSelectedRole,
-    fullName,
-    setFullName,
-    email,
-    setEmail,
-    password,
-    setPassword,
+    pending,
     handleSubmit,
   };
 }

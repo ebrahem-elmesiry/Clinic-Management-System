@@ -1,26 +1,24 @@
-"use client";
-// hi
+import { redirect } from "next/navigation";
+import { getCurrentActor } from "@/server/auth";
+import { ROLE_HOME } from "@/shared/constants/roles";
+import AuthPage from "@/shared/components/auth/components/AuthPage";
 
-import { useEffect } from "react";
-import { useRouter } from "next/navigation";
-import LoginPage from "@/shared/components/auth/components/AuthPage";
-import { useAuth } from "@/providers/AuthProvider";
-
-const roleHome: Record<string, string> = {
-  doctor: "/doctor/dashboard",
-  admin: "/admin/dashboard",
-  patient: "/patient/dashboard",
+const ERROR_MESSAGES: Record<string, string> = {
+  ACCOUNT_DISABLED: "This account is disabled",
 };
 
-export default function AuthRoute() {
-  const { role, isLoggedIn } = useAuth();
-  const router = useRouter();
+export default async function LoginPage({
+  searchParams,
+}: {
+  searchParams: Promise<{ error?: string }>;
+}) {
+  const actor = await getCurrentActor();
 
-  useEffect(() => {
-    if (isLoggedIn) {
-      router.replace(roleHome[role!]);
-    }
-  }, [role, isLoggedIn, router]);
+  if (actor) {
+    redirect(actor.is_active ? ROLE_HOME[actor.role] : "/auth/signout?reason=disabled");
+  }
 
-  return <LoginPage />;
+  const { error } = await searchParams;
+
+  return <AuthPage initialError={error ? ERROR_MESSAGES[error] : undefined} />;
 }

@@ -5,20 +5,9 @@ import { useRouter } from "next/navigation";
 import { ArrowLeft, LayoutDashboard, Stethoscope } from "lucide-react";
 
 import { Button } from "@/shared/components/ui/button";
-import { useAuth } from "@/providers/AuthProvider";
-import { UserRole } from "@/shared/types/Roletype";
-
-const roleHome: Record<UserRole, string> = {
-  admin: "/admin/dashboard",
-  doctor: "/doctor/dashboard",
-  patient: "/patient/dashboard",
-};
 
 export default function NotFound() {
   const router = useRouter();
-  const { role, isLoggedIn } = useAuth();
-  const LoggedIn = isLoggedIn && role;
-  const homeHref = LoggedIn ? roleHome[role] : "/login";
 
   return (
     <div className="flex min-h-[70vh] items-center justify-center px-4 py-12">
@@ -42,9 +31,9 @@ export default function NotFound() {
 
         <div className="flex flex-col gap-3 sm:flex-row">
           <Button asChild className="flex-1">
-            <Link href={homeHref}>
+            <Link href="/">
               <LayoutDashboard />
-              {LoggedIn ? "Back to Dashboard" : "Login"}
+              Home
             </Link>
           </Button>
 

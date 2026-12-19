@@ -4,38 +4,28 @@ import AuthLeftSide from "./AuthLeftSide";
 import AuthRightSide from "./AuthRightSide";
 import useAuthPageHook from "../hooks/AuthPageHook";
 
-export default function AuthPage() {
+export default function AuthPage({ initialError }: { initialError?: string }) {
   const {
+    form,
+    updateForm,
     isLogin,
     setIsLogin,
-    selectedRole,
-    setSelectedRole,
-    fullName,
-    setFullName,
-    email,
-    setEmail,
-    password,
-    setPassword,
+    pending,
     handleSubmit,
-  } = useAuthPageHook();
+  } = useAuthPageHook(initialError);
 
   return (
     <div className="min-h-screen flex dark:bg-gray-950">
       {/* Left side - Branding */}
       <AuthLeftSide />
 
-      {/* Right side - Login Form */}
+      {/* Right side - Login / Register */}
       <AuthRightSide
         isLogin={isLogin}
         setIsLogin={setIsLogin}
-        selectedRole={selectedRole}
-        setSelectedRole={setSelectedRole}
-        fullName={fullName}
-        setFullName={setFullName}
-        email={email}
-        setEmail={setEmail}
-        password={password}
-        setPassword={setPassword}
+        form={form}
+        updateForm={updateForm}
+        pending={pending}
         handleSubmit={handleSubmit}
       />
     </div>

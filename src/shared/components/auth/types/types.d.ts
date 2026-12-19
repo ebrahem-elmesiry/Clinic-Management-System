@@ -1,17 +1,26 @@
 import { FormEvent } from "react";
-import { UserRole } from "@/shared/types/Roletype";
+
+export type AuthForm = {
+  fullName: string;
+  identifier: string;
+  phoneCountryCode: string;
+  phone: string;
+  dateOfBirth: string;
+  gender: "male" | "female";
+  password: string;
+};
+
+export type UpdateAuthForm = <K extends keyof AuthForm>(
+  field: K,
+  value: AuthForm[K],
+) => void;
 
 export interface AuthRightSideProps {
   isLogin: boolean;
   setIsLogin: (value: boolean) => void;
-  selectedRole: UserRole;
-  setSelectedRole: (role: UserRole) => void;
-  fullName: string;
-  setFullName: (value: string) => void;
-  email: string;
-  setEmail: (value: string) => void;
-  password: string;
-  setPassword: (value: string) => void;
+  form: AuthForm;
+  updateForm: UpdateAuthForm;
+  pending: boolean;
   handleSubmit: (e: FormEvent) => void;
 }
 
@@ -19,26 +28,16 @@ export interface AuthTitleProps {
   isLogin: boolean;
 }
 
-export interface RoleSelectionProps {
-  selectedRole: UserRole;
-  setSelectedRole: (role: UserRole) => void;
-}
-
 export interface LogInProps {
-  email: string;
-  setEmail: (value: string) => void;
-  password: string;
-  setPassword: (value: string) => void;
+  form: AuthForm;
+  updateForm: UpdateAuthForm;
+  pending: boolean;
   onSubmit: (e: FormEvent) => void;
 }
 
 export interface RegisterProps {
-  fullName: string;
-  setFullName: (value: string) => void;
-  email: string;
-  setEmail: (value: string) => void;
-  password: string;
-  setPassword: (value: string) => void;
-
+  form: AuthForm;
+  updateForm: UpdateAuthForm;
+  pending: boolean;
   onSubmit: (e: FormEvent) => void;
 }

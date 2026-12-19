@@ -1,13 +1,20 @@
 "use client";
 
+import React, { createContext, useContext, useTransition } from "react";
+import { signOut as signOutAction } from "@/app/login/actions";
 import { patientData, UserRole } from "@/shared/types/Roletype";
-import { useRouter } from "next/navigation";
-import React, { createContext, useContext, useState } from "react";
+
+export type ShellActor = {
+  id: string;
+  name: string;
+  role: UserRole;
+  is_active: boolean;
+};
 
 interface AuthContextValue {
-  role: UserRole | null;
+  role: UserRole;
   isLoggedIn: boolean;
-  login: (role: UserRole) => void;
+  actor: ShellActor;
   logout: () => void;
   profile: patientData;
 }
@@ -15,27 +22,40 @@ interface AuthContextValue {
 const AuthContext = createContext<AuthContextValue | undefined>(undefined);
 
 export function AuthProvider({
+  actor,
   children,
-  profile,
 }: {
+  actor: ShellActor;
   children: React.ReactNode;
-  profile: patientData;
 }) {
-  const router = useRouter();
+  const [, startTransition] = useTransition();
 
-  const [role, setRole] = useState<UserRole | null>("patient");
-  const login = (nextRole: UserRole) => {
-    setRole(nextRole);
+  // Compatibility shape for existing UI code that reads `profile`.
+  // Real patient details will replace these placeholders in a later step.
+  const profile: patientData = {
+    id: actor.id,
+    name: actor.name,
+    role: actor.role,
+    gender: "Male",
+    age: 0,
+    bloodGroup: "",
   };
 
   const logout = () => {
-    router.push("/login");
-    setRole(null);
+    startTransition(async () => {
+      await signOutAction();
+    });
   };
 
   return (
     <AuthContext.Provider
-      value={{ role, isLoggedIn: !!role, login, logout, profile }}
+      value={{
+        role: actor.role,
+        isLoggedIn: true,
+        actor,
+        logout,
+        profile,
+      }}
     >
       {children}
     </AuthContext.Provider>

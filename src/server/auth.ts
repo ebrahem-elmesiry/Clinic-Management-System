@@ -1,4 +1,6 @@
 import type { SupabaseClient } from "@supabase/supabase-js";
+import { redirect } from "next/navigation";
+import { ROLE_HOME } from "@/shared/constants/roles";
 import { AppError } from "./errors";
 import { createSessionClient } from "./supabase-session";
 
@@ -70,4 +72,45 @@ export async function requireActor(roles?: ProfileRole[]) {
   }
 
   return { supabase, actor };
+}
+
+/**
+ * Reads the current actor without throwing when there is no session.
+ * Used by pages/layouts to decide what to render or redirect.
+ */
+export async function getCurrentActor(): Promise<Actor | null> {
+  const supabase = await createSessionClient();
+
+  try {
+    return await getSessionActor(supabase);
+  } catch (error) {
+    if (error instanceof AppError && error.code === "AUTH_REQUIRED") {
+      return null;
+    }
+    throw error;
+  }
+}
+
+/**
+ * Page/layout guard:
+ * - no session        -> /login
+ * - disabled account  -> /auth/signout (clears the session)
+ * - wrong role        -> the user's own dashboard
+ */
+export async function requirePageActor(role?: ProfileRole): Promise<Actor> {
+  const actor = await getCurrentActor();
+
+  if (!actor) {
+    redirect("/login");
+  }
+
+  if (!actor.is_active) {
+    redirect("/auth/signout?reason=disabled");
+  }
+
+  if (role && actor.role !== role) {
+    redirect(ROLE_HOME[actor.role]);
+  }
+
+  return actor;
 }

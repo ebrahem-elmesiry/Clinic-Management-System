@@ -13,7 +13,7 @@ export default function SidebarContent() {
   const { role, logout } = useAuth();
 
   const pathname = usePathname();
-  const items = menuItems[role!];
+  const items = menuItems[role];
   return (
     <div className="w-full h-screen flex flex-col bg-white dark:bg-slate-800 border-r border-slate-200 dark:border-slate-700">
       {/* Logo */}
