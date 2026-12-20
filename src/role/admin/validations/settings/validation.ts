@@ -148,3 +148,36 @@ export const clinicSettingsSchema = z
 
 export type WorkingDay = z.infer<typeof workingDaySchema>;
 export type ClinicSettings = z.infer<typeof clinicSettingsSchema>;
+
+// ------------------------------------------------------------
+// Specialties (matches the database CHECK constraints)
+// Shared by the admin form and the server operations.
+// ------------------------------------------------------------
+
+export const specialtySchema = z.object({
+  name: z
+    .string()
+    .trim()
+    .min(1, "Specialty name is required")
+    .max(100, "Specialty name is too long"),
+  consultation_price: z
+    .number()
+    .int("Consultation fee must be a whole number")
+    .min(10, "Consultation fee must be at least 10"),
+  follow_up_price: z
+    .number()
+    .int("Follow-up fee must be a whole number")
+    .min(10, "Follow-up fee must be at least 10"),
+});
+
+export const specialtyUpdateSchema = specialtySchema.extend({
+  id: z.guid("Invalid id"),
+});
+
+export const specialtyIdSchema = z.object({
+  id: z.guid("Invalid id"),
+});
+
+export type SpecialtyInput = z.infer<typeof specialtySchema>;
+export type SpecialtyUpdateInput = z.infer<typeof specialtyUpdateSchema>;
+export type SpecialtySettings = SpecialtyUpdateInput & { is_active: boolean };

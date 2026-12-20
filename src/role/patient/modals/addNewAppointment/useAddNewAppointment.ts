@@ -28,7 +28,6 @@ export default function useAddNewAppointment({
   isFollowUp = false,
 }: UseAddNewAppointmentProps) {
   const { profile } = useAuth();
-  const { doctorFees } = useAppointmentContext();
 
   const [schedule, setSchedule] = useState<ScheduleData>({
     date: "",
@@ -98,10 +97,7 @@ export default function useAddNewAppointment({
 
   function computeEndTime(startTime: string): string {
     return format(
-      addMinutes(
-        parse(startTime, "HH:mm", new Date()),
-        clinicInfo.duration,
-      ),
+      addMinutes(parse(startTime, "HH:mm", new Date()), clinicInfo.duration),
       "HH:mm",
     );
   }
@@ -176,8 +172,7 @@ export default function useAddNewAppointment({
   }
 
   const specialty_price =
-    doctorFees.find((d) => d.specialty_id === schedule.specialty_id)?.price ||
-    0;
+    specialties.find((s) => s.id === schedule.specialty_id)?.price ?? 0;
 
   return {
     schedule,

@@ -9,7 +9,7 @@ export type SettingsTab =
   | "security"
   | "preferences"
   | "clinic"
-  | "doctor-fees";
+  | "specialties";
 
 export interface SettingsTabItem {
   id: SettingsTab;

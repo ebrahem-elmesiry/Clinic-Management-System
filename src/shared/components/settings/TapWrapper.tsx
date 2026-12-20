@@ -5,7 +5,7 @@ import ProfilePanel from "./tabs/ProfilePanel";
 import NotificationsPanel from "./tabs/Notifications/NotificationsPanel";
 import PreferencesPanel from "./tabs/PreferencesPanel";
 import ClinicInfo from "@/role/admin/components/settings/ClinicInfo";
-import DoctorFees from "@/role/admin/components/settings/DoctorFees/DoctorFees";
+import Specialties from "@/role/admin/components/settings/Specialties/Specialties";
 import { usePathname, useRouter, useSearchParams } from "next/navigation";
 import { tabs } from "@/shared/constants/constants";
 import SecurityPanel from "./tabs/SecurityPanel";
@@ -46,7 +46,7 @@ export default function TapWrapper({ profile }: TapWrapperProps) {
         {activeTab === "security" && <SecurityPanel />}
         {activeTab === "preferences" && <PreferencesPanel />}
         {activeTab === "clinic" && <ClinicInfo />}
-        {activeTab === "doctor-fees" && <DoctorFees />}
+        {activeTab === "specialties" && <Specialties />}
       </div>
     </div>
   );

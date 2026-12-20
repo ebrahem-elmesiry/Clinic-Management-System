@@ -29,7 +29,7 @@ export const tabs: SettingsTabItem[] = [
   { id: "security", label: "Security", icon: Shield },
   { id: "preferences", label: "Preferences", icon: Building2 },
   { id: "clinic", label: "Clinic Information", icon: Hospital, admin: true },
-  { id: "doctor-fees", label: "Doctor Fees", icon: Stethoscope, admin: true },
+  { id: "specialties", label: "Specialties", icon: Stethoscope, admin: true },
 ];
 
 export const appointmentReasons = [

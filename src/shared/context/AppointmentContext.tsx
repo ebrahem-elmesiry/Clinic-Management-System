@@ -10,8 +10,6 @@ import {
 } from "react";
 import { Appointment } from "../types/appointment";
 import type { ClinicSettings } from "@/role/admin/validations/settings/validation";
-import { doctorsWithSpecialty } from "@/role/admin/constants/clinicInfo";
-import { SpecialtyPrice } from "@/role/admin/types/doctorFees";
 
 const clinicInfo: ClinicSettings = {
   id: "55555555-5555-5555-5555-555555555555",
@@ -37,8 +35,6 @@ interface AppointmentContextType {
   appointmentsDB: Appointment[];
   setAppointmentsDB: Dispatch<SetStateAction<Appointment[]>>;
   clinicInfo: ClinicSettings;
-  doctorFees: SpecialtyPrice[];
-  setDoctorFees: Dispatch<SetStateAction<SpecialtyPrice[]>>;
 }
 
 const AppointmentContext = createContext<AppointmentContextType | undefined>(
@@ -51,16 +47,12 @@ export const AppointmentProvider = ({
   children: ReactNode;
 }) => {
   const [appointmentsDB, setAppointmentsDB] = useState<Appointment[]>([]);
-  const [doctorFees, setDoctorFees] =
-    useState<SpecialtyPrice[]>(doctorsWithSpecialty);
   return (
     <AppointmentContext.Provider
       value={{
         appointmentsDB,
         setAppointmentsDB,
         clinicInfo,
-        doctorFees,
-        setDoctorFees,
       }}
     >
       {children}

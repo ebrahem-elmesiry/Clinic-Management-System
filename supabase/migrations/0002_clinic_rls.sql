@@ -254,10 +254,12 @@ TO authenticated
 USING (
   public.is_active_user()
   AND public.current_role() = 'admin'
+  AND is_active = true
 )
 WITH CHECK (
   public.is_active_user()
-  AND public.current_role() = 'admin'
+  AND public.current_role() = 'admin' 
+  AND is_active = true
 );
 
 -- ------------------------------------------------------------
