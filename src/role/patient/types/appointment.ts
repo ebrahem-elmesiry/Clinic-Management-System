@@ -1,5 +1,6 @@
+import { ClinicSettings } from "@/role/admin/validations/settings/validation";
 import { FollowUpAppointment } from "@/role/doctor/types/type";
-import { Appointment, ClinicType } from "@/shared/types/appointment";
+import { Appointment } from "@/shared/types/appointment";
 import { Dispatch, SetStateAction } from "react";
 
 export interface UseAddNewAppointmentProps {
@@ -12,7 +13,7 @@ export interface UseAddNewAppointmentProps {
     appointmentType: string;
   };
   onSchedule?: (data: FollowUpAppointment) => void;
-  clinicInfo: ClinicType;
+  clinicInfo: ClinicSettings;
   setAppointmentsDB: Dispatch<SetStateAction<Appointment[]>>;
 }
 

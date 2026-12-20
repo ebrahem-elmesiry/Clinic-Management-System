@@ -1,22 +1,19 @@
 import { Input } from "@/shared/components/ui/input";
 import { Label } from "@/shared/components/ui/label";
-import { Clock, Phone, Stethoscope } from "lucide-react";
-import { ClinicType } from "@/shared/types/appointment";
-import { ClinicFieldType } from "@/role/admin/types/clinicInfo";
+import { Clock, MapPin, Phone, Stethoscope } from "lucide-react";
+import type { ClinicSettings } from "@/role/admin/validations/settings/validation";
+import { ClinicFieldType } from "../../types/settings";
 
-interface ClinicDetailsProps {
-  clinicInfo: ClinicType;
+interface ClinicFormProps {
+  clinicInfo: ClinicSettings;
   onChange: (
     value: string,
     type: ClinicFieldType,
-    timeType?: "start" | "end",
+    timeType?: "opening" | "closing",
   ) => void;
 }
 
-export default function ClinicDetails({
-  clinicInfo,
-  onChange,
-}: ClinicDetailsProps) {
+export default function ClinicForm({ clinicInfo, onChange }: ClinicFormProps) {
   return (
     <div className="grid grid-cols-1 md:grid-cols-2 gap-5">
       <div className="md:col-span-2">
@@ -46,14 +43,27 @@ export default function ClinicDetails({
       </div>
 
       <div>
+        <Label htmlFor="address">Address</Label>
+        <div className="relative mt-2">
+          <MapPin className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-gray-400 dark:text-slate-500" />
+          <Input
+            id="address"
+            value={clinicInfo.address}
+            onChange={(e) => onChange(e.target.value, "address")}
+            className="pl-9"
+          />
+        </div>
+      </div>
+
+      <div>
         <Label htmlFor="startTime">Working Hours Start</Label>
         <div className="relative mt-2">
           <Clock className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-gray-400 dark:text-slate-500" />
           <Input
             id="startTime"
             type="time"
-            value={clinicInfo.openingTime}
-            onChange={(e) => onChange(e.target.value, "time", "start")}
+            value={clinicInfo.opening_time}
+            onChange={(e) => onChange(e.target.value, "time", "opening")}
             className="pl-9"
           />
         </div>
@@ -66,11 +76,25 @@ export default function ClinicDetails({
           <Input
             id="endTime"
             type="time"
-            value={clinicInfo.closingTime}
-            onChange={(e) => onChange(e.target.value, "time", "end")}
+            value={clinicInfo.closing_time}
+            onChange={(e) => onChange(e.target.value, "time", "closing")}
             className="pl-9"
           />
         </div>
+      </div>
+
+      <div className="md:col-span-2">
+        <Label htmlFor="timezone">Timezone</Label>
+        <Input
+          id="timezone"
+          value={clinicInfo.timezone}
+          readOnly
+          disabled
+          className="mt-2 max-w-xs"
+        />
+        <p className="mt-2 text-xs text-gray-500 dark:text-slate-400">
+          Timezone cannot be changed from this form.
+        </p>
       </div>
 
       <div className="md:col-span-2">

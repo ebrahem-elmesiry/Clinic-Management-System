@@ -8,15 +8,35 @@ import {
   Dispatch,
   SetStateAction,
 } from "react";
-import { Appointment, ClinicType } from "../types/appointment";
+import { Appointment } from "../types/appointment";
+import type { ClinicSettings } from "@/role/admin/validations/settings/validation";
 import { doctorsWithSpecialty } from "@/role/admin/constants/clinicInfo";
 import { SpecialtyPrice } from "@/role/admin/types/doctorFees";
+
+const clinicInfo: ClinicSettings = {
+  id: "55555555-5555-5555-5555-555555555555",
+  name: "HealthCare Clinic",
+  description: "General clinic for appointments and follow-ups.",
+  phone: "01239482371",
+  address: "12 Nile Street, Cairo",
+  working_days: [
+    "sunday",
+    "monday",
+    "tuesday",
+    "wednesday",
+    "thursday",
+  ],
+  opening_time: "09:00",
+  closing_time: "17:00",
+  duration: 30,
+  buffer_time: 10,
+  timezone: "Africa/Cairo",
+};
 
 interface AppointmentContextType {
   appointmentsDB: Appointment[];
   setAppointmentsDB: Dispatch<SetStateAction<Appointment[]>>;
-  clinicInfo: ClinicType;
-  setClinicInfo: Dispatch<SetStateAction<ClinicType>>;
+  clinicInfo: ClinicSettings;
   doctorFees: SpecialtyPrice[];
   setDoctorFees: Dispatch<SetStateAction<SpecialtyPrice[]>>;
 }
@@ -27,13 +47,10 @@ const AppointmentContext = createContext<AppointmentContextType | undefined>(
 
 export const AppointmentProvider = ({
   children,
-  clinicInfoS,
 }: {
   children: ReactNode;
-  clinicInfoS: ClinicType;
 }) => {
   const [appointmentsDB, setAppointmentsDB] = useState<Appointment[]>([]);
-  const [clinicInfo, setClinicInfo] = useState<ClinicType>(clinicInfoS);
   const [doctorFees, setDoctorFees] =
     useState<SpecialtyPrice[]>(doctorsWithSpecialty);
   return (
@@ -42,7 +59,6 @@ export const AppointmentProvider = ({
         appointmentsDB,
         setAppointmentsDB,
         clinicInfo,
-        setClinicInfo,
         doctorFees,
         setDoctorFees,
       }}

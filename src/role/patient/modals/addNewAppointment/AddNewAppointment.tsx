@@ -25,8 +25,10 @@ import { Calendar } from "@/shared/components/ui/calendar";
 import { Card } from "@/shared/components/ui/card";
 import useAddNewAppointment from "./useAddNewAppointment";
 import { UseAddNewAppointmentProps } from "../../types/appointment";
+import type { WorkingDay } from "@/role/admin/validations/settings/validation";
 import { toast } from "sonner";
 import { cn } from "@/lib/utils";
+import { WEEK_DAY_NAMES } from "@/role/admin/constants/clinicInfo";
 
 export default function AddNewAppointmentModal(
   props: UseAddNewAppointmentProps,
@@ -126,7 +128,9 @@ export default function AddNewAppointmentModal(
                 }}
                 disabled={(date) =>
                   !schedule.specialty_id ||
-                  !props.clinicInfo?.working_days.includes(date.getDay())
+                  !props.clinicInfo.working_days.includes(
+                    WEEK_DAY_NAMES[date.getDay()],
+                  )
                 }
               />
             </div>

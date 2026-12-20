@@ -50,7 +50,7 @@ export default function useAddNewAppointment({
         const busyStart = parse(b.time.start, "HH:mm", new Date());
         const busyEnd = addMinutes(
           parse(b.time.end, "HH:mm", new Date()),
-          Number(clinicInfo.bufferTime),
+          clinicInfo.buffer_time,
         );
 
         const selectedTime = parse(value, "HH:mm", new Date());
@@ -100,7 +100,7 @@ export default function useAddNewAppointment({
     return format(
       addMinutes(
         parse(startTime, "HH:mm", new Date()),
-        Number(clinicInfo.duration),
+        clinicInfo.duration,
       ),
       "HH:mm",
     );
@@ -184,8 +184,8 @@ export default function useAddNewAppointment({
     setSchedule,
     details,
     workTime: {
-      start: clinicInfo?.openingTime,
-      end: clinicInfo?.closingTime,
+      start: clinicInfo.opening_time,
+      end: clinicInfo.closing_time,
     },
     handleBusyAppointment,
     empty,

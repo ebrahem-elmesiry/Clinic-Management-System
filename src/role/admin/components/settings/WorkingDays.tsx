@@ -1,10 +1,11 @@
 import { Label } from "@/shared/components/ui/label";
 import { Button } from "@/shared/components/ui/button";
-import { WEEK_DAYS } from "../../constants/clinicInfo";
+import { WORKING_DAYS } from "../../constants/clinicInfo";
+import type { WorkingDay } from "@/role/admin/validations/settings/validation";
 
 interface WorkingDaysProps {
-  workingDays: number[];
-  onToggleDay: (day: number) => void;
+  workingDays: WorkingDay[];
+  onToggleDay: (day: WorkingDay) => void;
 }
 
 export default function WorkingDays({
@@ -16,7 +17,7 @@ export default function WorkingDays({
       <Label className="mb-3 block">Working Days</Label>
 
       <div className="flex flex-wrap gap-2">
-        {WEEK_DAYS.map((day) => (
+        {WORKING_DAYS.map((day) => (
           <Button
             key={day.value}
             type="button"

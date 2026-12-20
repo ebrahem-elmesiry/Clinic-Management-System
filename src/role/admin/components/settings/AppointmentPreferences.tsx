@@ -1,9 +1,22 @@
+"use client";
+
 import { Label } from "@/shared/components/ui/label";
-import { ClinicFieldType } from "@/role/admin/types/clinicInfo";
+import {
+  Select,
+  SelectContent,
+  SelectItem,
+  SelectTrigger,
+  SelectValue,
+} from "@/shared/components/ui/select";
+import type { ClinicFieldType } from "../../types/settings";
+import {
+  BUFFER_TIME_OPTIONS,
+  DURATION_OPTIONS,
+} from "../../constants/clinicInfo";
 
 interface AppointmentPreferencesProps {
-  bufferTime: string;
-  duration: string;
+  bufferTime: number;
+  duration: number;
   onChange: (value: string, type: ClinicFieldType) => void;
 }
 
@@ -23,32 +36,43 @@ export default function AppointmentPreferences({
           <Label htmlFor="appointmentDuration">
             Default Appointment Duration (minutes)
           </Label>
-          <select
-            id="appointmentDuration"
-            value={duration}
-            onChange={(e) => onChange(e.target.value, "duration")}
-            className="w-full max-w-xs mt-2 px-3 py-2 border border-gray-200 dark:border-slate-700 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500 text-sm dark:bg-slate-800 dark:text-slate-100"
+          <Select
+            value={String(duration)}
+            onValueChange={(value) => onChange(value, "duration")}
           >
-            <option value="15">15 minutes</option>
-            <option value="30">30 minutes</option>
-            <option value="45">45 minutes</option>
-            <option value="60">60 minutes</option>
-          </select>
+            <SelectTrigger
+              id="appointmentDuration"
+              className="w-full max-w-xs mt-2"
+            >
+              <SelectValue placeholder="Select duration" />
+            </SelectTrigger>
+            <SelectContent>
+              {DURATION_OPTIONS.map((option) => (
+                <SelectItem key={option.value} value={option.value}>
+                  {option.label}
+                </SelectItem>
+              ))}
+            </SelectContent>
+          </Select>
         </div>
 
         <div>
           <Label htmlFor="bufferTime">Buffer Time Between Appointments</Label>
-          <select
-            id="bufferTime"
-            value={bufferTime}
-            onChange={(e) => onChange(e.target.value, "bufferTime")}
-            className="w-full max-w-xs mt-2 px-3 py-2 border border-gray-200 dark:border-slate-700 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500 text-sm dark:bg-slate-800 dark:text-slate-100"
+          <Select
+            value={String(bufferTime)}
+            onValueChange={(value) => onChange(value, "buffer_time")}
           >
-            <option value="0">No buffer</option>
-            <option value="5">5 minutes</option>
-            <option value="10">10 minutes</option>
-            <option value="15">15 minutes</option>
-          </select>
+            <SelectTrigger id="bufferTime" className="w-full max-w-xs mt-2">
+              <SelectValue placeholder="Select buffer time" />
+            </SelectTrigger>
+            <SelectContent>
+              {BUFFER_TIME_OPTIONS.map((option) => (
+                <SelectItem key={option.value} value={option.value}>
+                  {option.label}
+                </SelectItem>
+              ))}
+            </SelectContent>
+          </Select>
         </div>
       </div>
     </div>

@@ -78,37 +78,73 @@ export const adminUserSchema = adminUserSchemaEdit.extend({
 
 export type AdminUserFormData = z.infer<typeof adminUserSchema>;
 
-export const clinicInfoSchema = z.object({
-  name: z
-    .string()
-    .trim()
-    .min(3, "Clinic name must be at least 3 characters")
-    .regex(
-      /^[a-zA-Z\u0600-\u06FF\s]+$/,
-      "Clinic name must contain letters only",
-    ),
-  working_days: z
-    .array(z.number())
-    .min(1, "At least one working day is required"),
-  openingTime: z.string().trim().min(1, "Opening time is required"),
-  closingTime: z.string().trim().min(1, "Closing time is required"),
-  description: z
-    .string()
-    .min(3, "Description must be at least 3 characters")
-    .regex(
-      /^[a-zA-Z\u0600-\u06FF\s]+$/,
-      "Clinic name must contain letters only",
-    ),
-  phone: z
-    .string()
-    .trim()
-    .min(1, "Phone is required")
-    .regex(
-      /^(010|011|012|015)\d{8}$/,
-      "Phone must be 11 digits starting with 010, 011, 012 or 015",
-    ),
-  duration: z.string().trim().min(1, "Appointment duration is required"),
-  bufferTime: z.string().trim().min(1, "Buffer time is required"),
-});
+// ------------------------------------------------------------
+// Clinic settings (matches the database CHECK constraints)
+// Shared by the admin form and the server operations.
+// ------------------------------------------------------------
 
-export type ClinicInfoType = z.infer<typeof clinicInfoSchema>;
+const clinicTimeRegex = /^([01]\d|2[0-3]):[0-5]\d$/;
+
+export const workingDaySchema = z.enum([
+  "sunday",
+  "monday",
+  "tuesday",
+  "wednesday",
+  "thursday",
+  "friday",
+  "saturday",
+]);
+
+export const clinicSettingsSchema = z
+  .object({
+    // The seeded clinic row uses a non-RFC UUID (55555555-...), so use guid()
+    // which accepts any 8-4-4-4-12 hex id.
+    id: z.guid("Invalid id"),
+    name: z
+      .string()
+      .trim()
+      .min(1, "Clinic name is required")
+      .max(200, "Clinic name is too long"),
+    description: z
+      .string()
+      .trim()
+      .min(1, "Description is required")
+      .max(2000, "Description is too long"),
+    phone: z
+      .string()
+      .trim()
+      .min(1, "Phone is required")
+      .max(30, "Phone is too long"),
+    address: z
+      .string()
+      .trim()
+      .min(1, "Address is required")
+      .max(300, "Address is too long"),
+    working_days: z
+      .array(workingDaySchema)
+      .min(1, "At least one working day is required"),
+    opening_time: z
+      .string()
+      .trim()
+      .regex(clinicTimeRegex, "Opening time must use the format HH:MM"),
+    closing_time: z
+      .string()
+      .trim()
+      .regex(clinicTimeRegex, "Closing time must use the format HH:MM"),
+    duration: z
+      .number()
+      .int("Duration must be a whole number")
+      .min(1, "Duration must be greater than 0"),
+    buffer_time: z
+      .number()
+      .int("Buffer time must be a whole number")
+      .min(0, "Buffer time cannot be negative"),
+    timezone: z.string(),
+  })
+  .refine((data) => data.opening_time < data.closing_time, {
+    message: "Closing time must be after opening time",
+    path: ["closing_time"],
+  });
+
+export type WorkingDay = z.infer<typeof workingDaySchema>;
+export type ClinicSettings = z.infer<typeof clinicSettingsSchema>;
