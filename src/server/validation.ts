@@ -64,8 +64,29 @@ export const createDoctorSchema = z.object({
   specialtyId: uuidSchema,
 });
 
+export const updateDoctorSchema = z.object({
+  profileId: uuidSchema,
+  name: nameSchema,
+  email: z.email("Invalid email address").trim(),
+  specialtyId: uuidSchema,
+});
+
+export const updatePatientSchema = z.object({
+  profileId: uuidSchema,
+  name: nameSchema,
+  phone: phoneSchema,
+  dateOfBirth: dateSchema,
+  gender: z.enum(["male", "female"], {
+    message: "Gender must be male or female",
+  }),
+});
+
 export const disableAccountSchema = z.object({
   profileId: uuidSchema,
+});
+
+export const getAvailableSpecialtiesSchema = z.object({
+  profileId: uuidSchema.optional().nullable(),
 });
 
 // ------------------------------------------------------------
@@ -188,6 +209,8 @@ export function parseInput<S extends z.ZodType>(
 
 export type CreatePatientInput = z.input<typeof createPatientSchema>;
 export type CreateDoctorInput = z.input<typeof createDoctorSchema>;
+export type UpdateDoctorInput = z.input<typeof updateDoctorSchema>;
+export type UpdatePatientInput = z.input<typeof updatePatientSchema>;
 export type CreateAppointmentInput = z.input<typeof createAppointmentSchema>;
 export type CancelAppointmentInput = z.input<typeof cancelAppointmentSchema>;
 export type CompleteVisitInput = z.input<typeof completeVisitSchema>;

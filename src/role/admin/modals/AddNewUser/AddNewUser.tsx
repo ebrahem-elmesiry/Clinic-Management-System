@@ -1,67 +1,45 @@
 "use client";
 
-import React, { Dispatch, SetStateAction } from "react";
 import { Plus } from "lucide-react";
 import { Button } from "@/shared/components/ui/button";
-import {
-  Dialog,
-  DialogContent,
-  DialogTrigger,
-} from "@/shared/components/ui/dialog";
-import { UserRecord } from "@/role/admin/types/user-management";
-import AddNewUserHook from "@/role/admin/hooks/AddNewUserHook";
+import { Dialog, DialogContent } from "@/shared/components/ui/dialog";
+import type { AddNewUserProps } from "@/role/admin/types/user-management";
 import FirstFace from "./FirstFace";
 import SecondFace from "./SecondFace";
 
-interface AddNewUserProps {
-  open: boolean;
-  onOpenChange: (open: boolean) => void;
-  editingUser?: UserRecord | null;
-  onSaveUser?: (user: UserRecord) => void;
-  onClearEdit?: () => void;
-  face: 1 | 2;
-  setFace: (face: 1 | 2) => void;
-  setAddUserOpen: Dispatch<SetStateAction<boolean>>;
-}
-
-export default function AddNewUser(props: AddNewUserProps) {
-  const {
-    open,
-    face,
-    commonData,
-    setCommonData,
-    email,
-    setEmail,
-    phone,
-    setPhone,
-    specialty,
-    setSpecialty,
-    role,
-    setRole,
-    isEditing,
-    isRoleDoctor,
-    isRoleAdmin,
-    isRolePatient,
-    handleOpenChange,
-    handleCreateClick,
-    handleNext,
-    handleBack,
-    handleSubmit,
-  } = AddNewUserHook(props);
-
+export default function AddNewUser({
+  open,
+  face,
+  editingUser,
+  commonData,
+  setCommonData,
+  doctorData,
+  setDoctorData,
+  patientData,
+  setPatientData,
+  availableSpecialties,
+  specialtiesLoading,
+  isEditing,
+  saving,
+  openCreate,
+  handleOpenChange,
+  handleNext,
+  handleBack,
+  handleSubmit,
+}: AddNewUserProps) {
   return (
     <Dialog open={open} onOpenChange={handleOpenChange}>
-      {/* <DialogTrigger asChild> */}
-      <Button onClick={handleCreateClick}>
+      <Button type="button" onClick={openCreate}>
         <Plus className="w-5 h-5 mr-2" />
         Add New User
       </Button>
-      {/* </DialogTrigger> */}
       <DialogContent className="max-w-md">
-        {face === 1 && !isEditing ? (
+        {face === 1 && !editingUser ? (
           <FirstFace
-            role={role}
-            onSelectRole={setRole}
+            role={commonData.role}
+            onSelectRole={(role) =>
+              setCommonData((prev) => ({ ...prev, role }))
+            }
             onCancel={() => handleOpenChange(false)}
             onNext={handleNext}
           />
@@ -69,17 +47,14 @@ export default function AddNewUser(props: AddNewUserProps) {
           <SecondFace
             commonData={commonData}
             setCommonData={setCommonData}
-            email={email}
-            setEmail={setEmail}
-            phone={phone}
-            setPhone={setPhone}
-            specialty={specialty}
-            setSpecialty={setSpecialty}
-            role={role}
+            doctorData={doctorData}
+            setDoctorData={setDoctorData}
+            patientData={patientData}
+            setPatientData={setPatientData}
+            availableSpecialties={availableSpecialties}
+            specialtiesLoading={specialtiesLoading}
             isEditing={isEditing}
-            isRoleDoctor={isRoleDoctor}
-            isRoleAdmin={isRoleAdmin}
-            isRolePatient={isRolePatient}
+            saving={saving}
             onCancel={() => handleOpenChange(false)}
             onBack={handleBack}
             onSubmit={handleSubmit}

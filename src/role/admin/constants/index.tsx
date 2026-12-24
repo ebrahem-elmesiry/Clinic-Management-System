@@ -115,13 +115,13 @@ export const recentBookings: Booking[] = [
 ];
 
 export const actionColorClass = {
-  "Add New Patient": "from-blue-500 to-blue-600",
+  "Add New User": "from-blue-500 to-blue-600",
   "View All Doctors": "from-green-500 to-green-600",
   "Edit Clinic": "from-teal-500 to-teal-600",
 };
 
 export const quickActions: QuickAction[] = [
-  { label: "Add New Patient", icon: Users, href: "/admin/patients?modal=add" },
+  { label: "Add New User", icon: Users, href: "/admin/user-management?modal=add" },
   {
     label: "View All Doctors",
     icon: UserCheck,
@@ -131,80 +131,3 @@ export const quickActions: QuickAction[] = [
 ];
 
 // End Dashboard
-
-// Start User Management
-import { UserX, Shield } from "lucide-react";
-
-export const users = [
-  {
-    id: "1",
-    name: "Doc Sarah Johnson",
-    email: "sarah.johnson@clinic.com",
-    role: "doctor",
-    specialty: "General Physician",
-    joinDate: "Jan 15, 2023",
-    patients: 248,
-  },
-  {
-    id: "2",
-    name: "Doc Michael Chen",
-    email: "michael.chen@clinic.com",
-    role: "doctor",
-    specialty: "Cardiologist",
-    joinDate: "Mar 20, 2023",
-    patients: 185,
-  },
-  {
-    id: "3",
-    name: "Doc Robert Lee",
-    email: "robert.lee@clinic.com",
-    role: "doctor",
-    specialty: "Pediatrician",
-    joinDate: "May 10, 2023",
-    patients: 312,
-  },
-  {
-    id: "4",
-    name: "Admin User",
-    email: "admin@clinic.com",
-    role: "admin",
-    joinDate: "Jan 1, 2023",
-    patients: 0,
-  },
-  {
-    id: "5",
-    name: "Jane Smith",
-    role: "patient",
-    phone: "01225232123",
-    joinDate: "Jun 5, 2024",
-    patients: 0,
-  },
-  {
-    id: "6",
-    name: "Doc Emily White",
-    email: "emily.white@clinic.com",
-    role: "doctor",
-    specialty: "Dermatologist",
-    joinDate: "Feb 12, 2023",
-    patients: 142,
-  },
-];
-
-export const roleStats: StatisticsCardType[] = [
-  {
-    title: "Doctors",
-    value: "24",
-    icon: UserCheck,
-    color: colorClasses.Doctors,
-  },
-  { title: "Admins", value: "3", icon: Shield, color: colorClasses.green },
-  {
-    title: "Patients",
-    value: "1284",
-    icon: UserCheck,
-    color: colorClasses.Patients,
-  },
-  { title: "Inactive", value: "5", icon: UserX, color: colorClasses.Inactive },
-];
-
-// End User Management

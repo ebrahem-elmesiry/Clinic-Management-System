@@ -27,9 +27,6 @@ export default function usePatientRecordsPageHook() {
 
   const [isPending, setIsPending] = useState(true);
 
-  const [patientProfiles, setPatientProfiles] =
-    useState<PatientProfile[]>(patientProfilesList);
-
   const [selectedProfile, setSelectedProfile] = useState<
     PatientProfile | undefined
   >(undefined);
@@ -72,7 +69,7 @@ export default function usePatientRecordsPageHook() {
         : [];
 
       const selectedProfile = patientId
-        ? patientProfiles.find((p) => p.id === patientId)
+        ? patientProfilesList.find((p) => p.id === patientId)
         : undefined;
 
       setPatientPrescription(patientPrescription);
@@ -120,7 +117,6 @@ export default function usePatientRecordsPageHook() {
 
   return {
     isUnknownPatient,
-    setPatientProfiles,
     selectedPatientId,
     isPending,
     patientVitals: vitalsData || [],
@@ -129,7 +125,6 @@ export default function usePatientRecordsPageHook() {
     DeletePrescription,
     EditPrescription,
     AddPrescription,
-    patientProfiles,
     selectedProfile,
     isDoctor: role === "doctor",
     handlePatientURL,

@@ -1,290 +1,404 @@
 "use client";
 
-import React, { Dispatch, SetStateAction, useEffect, useState } from "react";
-import {
-  adminUserSchema,
-  adminUserSchemaEdit,
-} from "@/role/admin/validations/settings/validation";
-import {
-  doctorUserSchema,
-  doctorUserSchemaEdit,
-} from "@/role/doctor/validations/validation";
-import {
-  patientUserSchema,
-  patientUserSchemaEdit,
-} from "@/role/patient/validations/validation";
+import React, { useEffect, useMemo, useState } from "react";
+import { usePathname, useRouter, useSearchParams } from "next/navigation";
 import { toast } from "sonner";
 import {
-  adminRecord,
-  doctorRecord,
-  patientRecord,
-  Role,
+  createDoctorAction,
+  createPatientAction,
+  getAvailableSpecialtiesAction,
+  updateDoctorAction,
+  updatePatientAction,
+  type AccountActionResult,
+} from "@/app/(shell)/admin/user-management/actions";
+import {
+  createDoctorFormSchema,
+  createPatientFormSchema,
+  splitFullName,
+  toLocalPhone,
+  updateDoctorFormSchema,
+  updatePatientFormSchema,
+} from "@/role/admin/validations/users/validation";
+import { MESSAGES } from "@/role/admin/constants/messages";
+import type {
+  CommonFormData,
+  DoctorFormData,
+  PatientFormData,
+  SpecialtyOption,
   UserRecord,
+  UserSaveMode,
 } from "@/role/admin/types/user-management";
-import { users } from "../constants";
 
-interface AddNewUserProps {
-  open: boolean;
-  onOpenChange: (open: boolean) => void;
-  editingUser?: UserRecord | null;
-  onSaveUser?: (user: UserRecord) => void;
-  onClearEdit?: () => void;
-  face: 1 | 2;
-  setFace: (face: 1 | 2) => void;
-  setAddUserOpen: Dispatch<SetStateAction<boolean>>;
+interface AddNewUserHookProps {
+  users: UserRecord[];
+  onSaved: (user: UserRecord, mode: UserSaveMode) => void;
 }
 
+const EMPTY_COMMON_DATA: CommonFormData = {
+  role: undefined,
+  firstName: "",
+  lastName: "",
+  password: "",
+};
+
+const EMPTY_DOCTOR_DATA: DoctorFormData = {
+  email: "",
+  specialtyId: "",
+};
+
+const EMPTY_PATIENT_DATA: PatientFormData = {
+  phone: "",
+  dateOfBirth: "",
+  gender: "",
+};
+
 export default function AddNewUserHook({
-  open,
-  onOpenChange,
-  editingUser,
-  onSaveUser,
-  onClearEdit,
-  face,
-  setFace,
-  setAddUserOpen,
-}: AddNewUserProps) {
-  const [commonData, setCommonData] = useState({
-    firstName: "",
-    lastName: "",
-    password: "",
-  });
+  users,
+  onSaved,
+}: AddNewUserHookProps) {
+  const searchParams = useSearchParams();
+  const router = useRouter();
+  const pathname = usePathname();
 
-  const [email, setEmail] = useState("");
-  const [phone, setPhone] = useState("");
-  const [specialty, setSpecialty] = useState("");
-  const [role, setRole] = useState<Role | undefined>(undefined);
+  const modal = searchParams.get("modal");
+  const modalId = searchParams.get("id");
 
-  const isEditing = !!editingUser;
-  const isRoleDoctor = role === "doctor";
-  const isRoleAdmin = role === "admin";
-  const isRolePatient = role === "patient";
+  const [face, setFace] = useState<1 | 2>(1);
+  const [commonData, setCommonData] =
+    useState<CommonFormData>(EMPTY_COMMON_DATA);
+  const [doctorData, setDoctorData] =
+    useState<DoctorFormData>(EMPTY_DOCTOR_DATA);
+  const [patientData, setPatientData] =
+    useState<PatientFormData>(EMPTY_PATIENT_DATA);
+  const [availableSpecialties, setAvailableSpecialties] = useState<
+    SpecialtyOption[]
+  >([]);
+  const [specialtiesLoading, setSpecialtiesLoading] = useState(false);
+  const [saving, setSaving] = useState(false);
+
+  const editingUser = useMemo<UserRecord | null>(() => {
+    if (modal !== "edit" || !modalId) return null;
+    return users.find((user) => user.id === modalId) ?? null;
+  }, [modal, modalId, users]);
+
+  const open =
+    modal === "add" || (editingUser !== null && editingUser.isActive);
+  const isEditing = editingUser !== null;
+
+  function resetForms() {
+    setCommonData({ ...EMPTY_COMMON_DATA });
+    setDoctorData({ ...EMPTY_DOCTOR_DATA });
+    setPatientData({ ...EMPTY_PATIENT_DATA });
+  }
+
+  function populateForm(user: UserRecord) {
+    const { firstName, lastName } = splitFullName(user.name);
+
+    setCommonData({
+      role: user.role,
+      firstName,
+      lastName,
+      password: "",
+    });
+
+    if (user.role === "doctor") {
+      setDoctorData({
+        email: user.email,
+        specialtyId: user.specialtyId,
+      });
+      setPatientData({ ...EMPTY_PATIENT_DATA });
+    } else if (user.role === "patient") {
+      setDoctorData({ ...EMPTY_DOCTOR_DATA });
+      setPatientData({
+        phone: toLocalPhone(user.phone),
+        dateOfBirth: user.dateOfBirth,
+        gender: user.gender,
+      });
+    }
+  }
+
+  function updateModalParams(
+    next: { modal: "add" } | { modal: "edit"; id: string } | null,
+  ) {
+    const params = new URLSearchParams(searchParams.toString());
+
+    if (!next) {
+      params.delete("modal");
+      params.delete("id");
+    } else if (next.modal === "add") {
+      params.set("modal", "add");
+      params.delete("id");
+    } else {
+      params.set("modal", "edit");
+      params.set("id", next.id);
+    }
+
+    const query = params.toString();
+    router.replace(query ? `${pathname}?${query}` : pathname, {
+      scroll: false,
+    });
+  }
 
   useEffect(() => {
-    const currentUser = users.find((u) => u.id === editingUser?.id);
-    setCommonData({
-      firstName: currentUser?.name.split(" ")[0] || "",
-      lastName: currentUser?.name.split(" ")[1] || "",
-      password: "",
-    });
-
-    setEmail(currentUser?.email || "");
-    setPhone(currentUser?.phone || "");
-    setSpecialty(currentUser?.specialty || "");
-    setRole((currentUser?.role as Role) ?? undefined);
-  }, [editingUser]);
-
-  const resetForm = () => {
-    setCommonData({ firstName: "", lastName: "", password: "" });
-    setEmail("");
-    setPhone("");
-    setSpecialty("");
-    setRole(undefined);
-  };
-
-  function isDoctor(user: UserRecord): user is doctorRecord {
-    return user.role === "doctor";
-  }
-
-  function isAdmin(user: UserRecord): user is adminRecord {
-    return user.role === "admin";
-  }
-
-  function isPatient(user: UserRecord): user is patientRecord {
-    return user.role === "patient";
-  }
-
-  function populateForEdit(user: UserRecord) {
-    setRole(user.role);
-    const [first_name, last_name] = user.name.split(" ");
-    setCommonData({
-      firstName: first_name,
-      lastName: last_name,
-      password: "",
-    });
-    if (isDoctor(user)) {
-      setSpecialty(user.specialty);
-      setEmail(user.email);
-    }
-    if (isAdmin(user)) setEmail(user.email);
-    if (isPatient(user)) setPhone(user.phone);
-  }
-  // it's fire when Dialog status changed (true => open, false => close)
-  function handleOpenChange(nextOpen: boolean) {
-    if (nextOpen) {
-      if (editingUser) {
-        populateForEdit(editingUser);
-        setFace(2);
-      } else {
-        resetForm();
-        setFace(1);
-      }
-    } else {
-      onClearEdit?.();
-      resetForm();
+    if (modal === "add") {
+      resetForms();
       setFace(1);
-    }
-    onOpenChange(nextOpen);
-  }
-
-  // reset all things
-  const handleCreateClick = () => {
-    setAddUserOpen(true);
-    resetForm();
-    setFace(1);
-  };
-
-  const handleNext = () => role && setFace(2);
-  const handleBack = () => setFace(1);
-  // Validate Patient Data
-  function validatePatient() {
-    if (editingUser) {
-      return patientUserSchemaEdit.safeParse({
-        firstName: commonData.firstName,
-        lastName: commonData.lastName,
-        phone,
-      });
-    }
-
-    return patientUserSchema.safeParse({
-      firstName: commonData.firstName,
-      lastName: commonData.lastName,
-      phone,
-      password: commonData.password,
-    });
-  }
-  // Validate Doctor Data
-  function validateDoctor() {
-    if (editingUser) {
-      return doctorUserSchemaEdit.safeParse({
-        firstName: commonData.firstName,
-        lastName: commonData.lastName,
-        specialty,
-        email,
-      });
-    }
-
-    return doctorUserSchema.safeParse({
-      firstName: commonData.firstName,
-      lastName: commonData.lastName,
-      specialty,
-      email,
-      password: commonData.password,
-    });
-  }
-  // Validate Admin Data
-  function validateAdmin() {
-    if (editingUser) {
-      return adminUserSchemaEdit.safeParse({
-        firstName: commonData.firstName,
-        lastName: commonData.lastName,
-        email,
-      });
-    }
-
-    return adminUserSchema.safeParse({
-      firstName: commonData.firstName,
-      lastName: commonData.lastName,
-      email,
-      password: commonData.password,
-    });
-  }
-  // function to collect all validate functions
-  function validateUser() {
-    if (isRolePatient) {
-      return validatePatient();
-    }
-
-    if (isRoleDoctor) {
-      return validateDoctor();
-    }
-
-    return validateAdmin();
-  }
-  // to save role in onSaveUser function
-  function saveUser() {
-    const fullName =
-      `${commonData.firstName.trim()} ${commonData.lastName.trim()}`.trim();
-
-    const baseUser = {
-      id: editingUser ? editingUser.id : String(Date.now()),
-      name: fullName,
-      role: role!,
-      joinDate: editingUser
-        ? editingUser.joinDate
-        : new Date().toLocaleDateString("en-US", {
-            month: "short",
-            day: "numeric",
-            year: "numeric",
-          }),
-    };
-
-    const admin: adminRecord = {
-      ...baseUser,
-      email,
-    };
-
-    const doctor: doctorRecord = {
-      ...baseUser,
-      specialty,
-      email,
-      patients: 100,
-    };
-
-    const patient: patientRecord = {
-      ...baseUser,
-      phone,
-    };
-
-    if (isDoctor(doctor)) {
-      onSaveUser?.(doctor);
-    }
-
-    if (isAdmin(admin)) {
-      onSaveUser?.(admin);
-    }
-
-    if (isPatient(patient)) {
-      onSaveUser?.(patient);
-    }
-  }
-
-  function handleSubmit(e: React.FormEvent) {
-    e.preventDefault();
-
-    if (!role) return;
-
-    const result = validateUser();
-
-    if (!result.success) {
-      toast.error(result.error.issues[0].message);
       return;
     }
 
-    saveUser();
+    if (modal === "edit" && modalId) {
+      const target = users.find((user) => user.id === modalId);
 
-    handleOpenChange(false);
+      if (!target) {
+        // Users may still be loading; keep the dialog closed.
+        return;
+      }
+
+      if (!target.isActive) {
+        const params = new URLSearchParams(searchParams.toString());
+        params.delete("modal");
+        params.delete("id");
+        const query = params.toString();
+        router.replace(query ? `${pathname}?${query}` : pathname, {
+          scroll: false,
+        });
+        return;
+      }
+
+      populateForm(target);
+      setFace(2);
+      return;
+    }
+
+    resetForms();
+    setFace(1);
+  }, [modal, modalId, users.length]);
+
+  const editingDoctorId =
+    editingUser?.role === "doctor" ? editingUser.id : undefined;
+
+  useEffect(() => {
+    if (!open || face !== 2 || commonData.role !== "doctor") {
+      setSpecialtiesLoading(false);
+      setAvailableSpecialties((prev) => (prev.length === 0 ? prev : []));
+      return;
+    }
+
+    let cancelled = false;
+    setSpecialtiesLoading(true);
+    setAvailableSpecialties((prev) => (prev.length === 0 ? prev : []));
+
+    void getAvailableSpecialtiesAction(editingDoctorId ?? null)
+      .then((result) => {
+        if (cancelled) return;
+
+        setSpecialtiesLoading(false);
+
+        if (!result.success) {
+          setAvailableSpecialties([]);
+          toast.error(result.error);
+          return;
+        }
+
+        setAvailableSpecialties(result.specialties);
+      })
+      .catch(() => {
+        if (cancelled) return;
+        setSpecialtiesLoading(false);
+        setAvailableSpecialties([]);
+        toast.error("An unexpected error occurred");
+      });
+
+    return () => {
+      cancelled = true;
+    };
+  }, [open, face, commonData.role, editingDoctorId]);
+
+  function closeDialog() {
+    resetForms();
+    setFace(1);
+    setAvailableSpecialties([]);
+    setSpecialtiesLoading(false);
+    updateModalParams(null);
+  }
+
+  function openCreate() {
+    updateModalParams({ modal: "add" });
+  }
+
+  function openEdit(user: UserRecord) {
+    if (!user.isActive) return;
+
+    resetForms();
+    populateForm(user);
+    setFace(2);
+    updateModalParams({ modal: "edit", id: user.id });
+  }
+
+  function handleOpenChange(nextOpen: boolean) {
+    if (!nextOpen) closeDialog();
+  }
+
+  function handleNext() {
+    if (commonData.role) setFace(2);
+  }
+
+  function handleBack() {
+    setFace(1);
+  }
+
+  async function runSubmit(
+    action: () => Promise<AccountActionResult>,
+  ): Promise<void> {
+    setSaving(true);
+
+    try {
+      const result = await action();
+
+      if (!result.success) {
+        toast.error(result.error);
+        return;
+      }
+
+      const mode: UserSaveMode = isEditing ? "updated" : "created";
+      toast.success(
+        isEditing ? MESSAGES.users.updated : MESSAGES.users.created,
+      );
+      closeDialog();
+      onSaved(result.user, mode);
+    } catch {
+      toast.error("An unexpected error occurred");
+    } finally {
+      setSaving(false);
+    }
+  }
+
+  async function handleSubmit(e: React.FormEvent<HTMLFormElement>) {
+    e.preventDefault();
+
+    const role = commonData.role;
+    if (!role || saving) return;
+
+    const fullName =
+      `${commonData.firstName.trim()} ${commonData.lastName.trim()}`.trim();
+
+    if (role === "doctor") {
+      if (editingUser) {
+        const parsed = updateDoctorFormSchema.safeParse({
+          firstName: commonData.firstName,
+          lastName: commonData.lastName,
+          email: doctorData.email,
+          specialtyId: doctorData.specialtyId,
+        });
+
+        if (!parsed.success) {
+          toast.error(parsed.error.issues[0]?.message ?? "Invalid input");
+          return;
+        }
+
+        await runSubmit(() =>
+          updateDoctorAction({
+            profileId: editingUser.id,
+            name: fullName,
+            email: parsed.data.email,
+            specialtyId: parsed.data.specialtyId,
+          }),
+        );
+        return;
+      }
+
+      const parsed = createDoctorFormSchema.safeParse({
+        firstName: commonData.firstName,
+        lastName: commonData.lastName,
+        email: doctorData.email,
+        password: commonData.password,
+        specialtyId: doctorData.specialtyId,
+      });
+
+      if (!parsed.success) {
+        toast.error(parsed.error.issues[0]?.message ?? "Invalid input");
+        return;
+      }
+
+      await runSubmit(() =>
+        createDoctorAction({
+          name: fullName,
+          email: parsed.data.email,
+          password: parsed.data.password,
+          specialtyId: parsed.data.specialtyId,
+        }),
+      );
+      return;
+    }
+
+    if (editingUser) {
+      const parsed = updatePatientFormSchema.safeParse({
+        firstName: commonData.firstName,
+        lastName: commonData.lastName,
+        phone: patientData.phone,
+        dateOfBirth: patientData.dateOfBirth,
+        gender: patientData.gender,
+      });
+
+      if (!parsed.success) {
+        toast.error(parsed.error.issues[0]?.message ?? "Invalid input");
+        return;
+      }
+
+      await runSubmit(() =>
+        updatePatientAction({
+          profileId: editingUser.id,
+          name: fullName,
+          phone: parsed.data.phone,
+          dateOfBirth: parsed.data.dateOfBirth,
+          gender: parsed.data.gender,
+        }),
+      );
+      return;
+    }
+
+    const parsed = createPatientFormSchema.safeParse({
+      firstName: commonData.firstName,
+      lastName: commonData.lastName,
+      phone: patientData.phone,
+      password: commonData.password,
+      dateOfBirth: patientData.dateOfBirth,
+      gender: patientData.gender,
+    });
+
+    if (!parsed.success) {
+      toast.error(parsed.error.issues[0]?.message ?? "Invalid input");
+      return;
+    }
+
+    await runSubmit(() =>
+      createPatientAction({
+        name: fullName,
+        phone: parsed.data.phone,
+        password: parsed.data.password,
+        dateOfBirth: parsed.data.dateOfBirth,
+        gender: parsed.data.gender,
+      }),
+    );
   }
 
   return {
     open,
     face,
+    editingUser,
     commonData,
     setCommonData,
-    email,
-    setEmail,
-    phone,
-    setPhone,
-    specialty,
-    setSpecialty,
-    role,
-    setRole,
+    doctorData,
+    setDoctorData,
+    patientData,
+    setPatientData,
+    availableSpecialties,
+    specialtiesLoading,
     isEditing,
-    isRoleDoctor,
-    isRoleAdmin,
-    isRolePatient,
+    saving,
+    openCreate,
+    openEdit,
     handleOpenChange,
-    handleCreateClick,
     handleNext,
     handleBack,
     handleSubmit,

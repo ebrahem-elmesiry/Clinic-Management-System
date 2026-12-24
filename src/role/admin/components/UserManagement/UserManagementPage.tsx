@@ -1,63 +1,91 @@
 "use client";
 
+import { Loader2 } from "lucide-react";
 import PageTitleWithButton from "@/shared/components/page-title/PageTitleWithButton";
 import TableSearch from "@/shared/components/TableSearch";
 import StatisticsCard from "@/shared/components/StatisticsCard";
 import UsersTable from "@/shared/components/Tables/UsersTable";
 import AddNewUser from "@/role/admin/modals/AddNewUser/AddNewUser";
 import ConfirmDeleteDialog from "@/shared/components/ConfirmDeleteDialog";
-import { roleStats } from "../../constants";
 import { Button } from "@/shared/components/ui/button";
 import UserManagementHook from "../../hooks/UserManagementHook";
+import AddNewUserHook from "../../hooks/AddNewUserHook";
 
 export default function UserManagementPage() {
   const {
-    face,
-    setFace,
-    editingUser,
-    handleSaveUser,
-    setEditingUser,
-    addUserOpen,
-    setAddUserOpen,
-    handleOpenChange,
+    allUsers,
+    loading,
+    filtering,
+    error,
+    reload,
+    handleUserSaved,
     searchQuery,
     setSearchQuery,
     filterButtons,
     searchParam,
     setSelectedRole,
     filteredUsers,
-    handleEdit,
-    handleDelete,
-    deleteDialogOpen,
-    setDeleteDialogOpen,
-    pendingDelete,
-    setPendingDelete,
-    confirmDelete,
+    stats,
+    handleDisable,
+    disableDialogOpen,
+    setDisableDialogOpen,
+    pendingDisable,
+    setPendingDisable,
+    confirmDisable,
+    savingId,
   } = UserManagementHook();
+
+  const addNewUser = AddNewUserHook({
+    users: allUsers,
+    onSaved: handleUserSaved,
+  });
+
+  if (loading) {
+    return (
+      <div className="space-y-6">
+        <PageTitleWithButton
+          title="User Management"
+          subtitle="Manage doctors and patients"
+        />
+        <div className="bg-white dark:bg-slate-800 rounded-xl shadow-sm border border-gray-200 dark:border-slate-700 p-6">
+          <p className="text-sm text-gray-500 dark:text-slate-400 flex items-center gap-2">
+            <Loader2 className="w-4 h-4 animate-spin" />
+            Loading users...
+          </p>
+        </div>
+      </div>
+    );
+  }
+
+  if (error) {
+    return (
+      <div className="space-y-6">
+        <PageTitleWithButton
+          title="User Management"
+          subtitle="Manage doctors and patients"
+        />
+        <div className="bg-white dark:bg-slate-800 rounded-xl shadow-sm border border-gray-200 dark:border-slate-700 p-6">
+          <p className="text-sm text-red-600 dark:text-red-400 mb-4">{error}</p>
+          <Button type="button" variant="outline" onClick={() => void reload()}>
+            Try Again
+          </Button>
+        </div>
+      </div>
+    );
+  }
 
   return (
     <div className="space-y-6">
       <PageTitleWithButton
         title="User Management"
-        subtitle="Manage users, roles, and permissions"
-        action={
-          <AddNewUser
-            open={addUserOpen}
-            onOpenChange={handleOpenChange}
-            editingUser={editingUser}
-            onSaveUser={handleSaveUser}
-            onClearEdit={() => setEditingUser(null)}
-            face={face}
-            setFace={setFace}
-            setAddUserOpen={setAddUserOpen}
-          />
-        }
+        subtitle="Manage doctors and patients"
+        action={<AddNewUser {...addNewUser} />}
       />
 
       {/* Role Stats */}
-      <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6">
-        {roleStats.map((stat, index) => (
-          <StatisticsCard key={index} {...stat} />
+      <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
+        {stats.map((stat) => (
+          <StatisticsCard key={stat.title} {...stat} />
         ))}
       </div>
 
@@ -66,17 +94,19 @@ export default function UserManagementPage() {
         <div className="flex flex-wrap items-center gap-4">
           <div className="flex-1 min-w-50">
             <TableSearch
-              placeholder="Search users..."
+              placeholder="Search by name, email or phone..."
               value={searchQuery}
               onChange={setSearchQuery}
+              loading={filtering}
             />
           </div>
-          <div className="flex gap-2 flex-wrap">
+          <div className="flex gap-2 flex-wrap items-center">
             {filterButtons.map((btn) => (
               <Button
                 key={btn.role}
                 onClick={() => setSelectedRole(btn.role)}
                 variant={"ghost"}
+                disabled={filtering}
                 className={`${
                   searchParam === btn.role
                     ? "bg-blue-600 text-white hover:bg-blue-600! border-2 border-blue-600"
@@ -101,7 +131,7 @@ export default function UserManagementPage() {
               <span className="font-semibold text-gray-700 dark:text-gray-300">
                 &quot;{searchQuery.trim()}&quot;
               </span>
-              . Try a different name, email or specialty.
+              . Try a different name, email or phone.
             </p>
           ) : (
             <p className="text-sm text-gray-500 dark:text-gray-400 mt-2">
@@ -111,24 +141,35 @@ export default function UserManagementPage() {
           )}
         </div>
       ) : (
-        <UsersTable
-          users={filteredUsers}
-          onEdit={handleEdit}
-          onDelete={handleDelete}
-        />
+        <div
+          className={
+            filtering
+              ? "opacity-60 pointer-events-none transition-opacity"
+              : "transition-opacity"
+          }
+        >
+          <UsersTable
+            users={filteredUsers}
+            onEdit={addNewUser.openEdit}
+            onDisable={handleDisable}
+            savingId={savingId}
+          />
+        </div>
       )}
 
       <ConfirmDeleteDialog
-        open={deleteDialogOpen}
+        open={disableDialogOpen}
         onOpenChange={(o) => {
-          setDeleteDialogOpen(o);
-          if (!o) setPendingDelete(null);
+          setDisableDialogOpen(o);
+          if (!o) setPendingDisable(null);
         }}
-        title={`Are you sure you want to delete ${pendingDelete?.name ?? "this user"}?`}
-        description="If you delete this account it will be removed from our database forever and cannot be recovered. This action cannot be undone."
-        confirmText="Delete"
+        title={`Disable ${pendingDisable?.name ?? "this account"}?`}
+        description="This account will no longer be able to sign in. Its profile and appointments are kept and can be reviewed later."
+        confirmText="Disable"
         cancelText="Cancel"
-        onConfirm={confirmDelete}
+        onConfirm={() => {
+          void confirmDisable();
+        }}
       />
     </div>
   );

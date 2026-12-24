@@ -35,7 +35,7 @@ INSERT INTO auth.users (
 VALUES
   (
     '00000000-0000-0000-0000-000000000000',
-    '11111111-1111-1111-1111-111111111111',
+    '11111111-1111-4111-8111-111111111111',
     'authenticated',
     'authenticated',
     'admin@clinic.local',
@@ -54,7 +54,7 @@ VALUES
   ),
   (
     '00000000-0000-0000-0000-000000000000',
-    '22222222-2222-2222-2222-222222222222',
+    '22222222-2222-4222-8222-222222222222',
     'authenticated',
     'authenticated',
     'doctor@clinic.local',
@@ -73,7 +73,7 @@ VALUES
   ),
   (
     '00000000-0000-0000-0000-000000000000',
-    '33333333-3333-3333-3333-333333333333',
+    '33333333-3333-4333-8333-333333333333',
     'authenticated',
     'authenticated',
     NULL,
@@ -108,8 +108,8 @@ INSERT INTO auth.identities (
 VALUES
   (
     'admin@clinic.local',
-    '11111111-1111-1111-1111-111111111111',
-    '{"sub":"11111111-1111-1111-1111-111111111111","email":"admin@clinic.local","email_verified":true,"phone_verified":false}',
+    '11111111-1111-4111-8111-111111111111',
+    '{"sub":"11111111-1111-4111-8111-111111111111","email":"admin@clinic.local","email_verified":true,"phone_verified":false}',
     'email',
     now(),
     now(),
@@ -117,8 +117,8 @@ VALUES
   ),
   (
     'doctor@clinic.local',
-    '22222222-2222-2222-2222-222222222222',
-    '{"sub":"22222222-2222-2222-2222-222222222222","email":"doctor@clinic.local","email_verified":true,"phone_verified":false}',
+    '22222222-2222-4222-8222-222222222222',
+    '{"sub":"22222222-2222-4222-8222-222222222222","email":"doctor@clinic.local","email_verified":true,"phone_verified":false}',
     'email',
     now(),
     now(),
@@ -126,8 +126,8 @@ VALUES
   ),
   (
     '+201012345678',
-    '33333333-3333-3333-3333-333333333333',
-    '{"sub":"33333333-3333-3333-3333-333333333333","phone":"+201012345678","phone_verified":true,"email_verified":false}',
+    '33333333-3333-4333-8333-333333333333',
+    '{"sub":"33333333-3333-4333-8333-333333333333","phone":"+201012345678","phone_verified":true,"email_verified":false}',
     'phone',
     now(),
     now(),
@@ -140,9 +140,9 @@ VALUES
 
 INSERT INTO public.profiles (id, name, role, is_active)
 VALUES
-  ('11111111-1111-1111-1111-111111111111', 'Clinic Admin', 'admin', true),
-  ('22222222-2222-2222-2222-222222222222', 'Dr. Sarah Johnson', 'doctor', true),
-  ('33333333-3333-3333-3333-333333333333', 'John Doe', 'patient', true);
+  ('11111111-1111-4111-8111-111111111111', 'Clinic Admin', 'admin', true),
+  ('22222222-2222-4222-8222-222222222222', 'Dr. Sarah Johnson', 'doctor', true),
+  ('33333333-3333-4333-8333-333333333333', 'John Doe', 'patient', true);
 
 -- ------------------------------------------------------------
 -- Specialty + doctor
@@ -150,7 +150,7 @@ VALUES
 
 INSERT INTO public.specialties (id, name, consultation_price, follow_up_price)
 VALUES (
-  '44444444-4444-4444-4444-444444444444',
+  '44444444-4444-4444-8444-444444444444',
   'General Physician',
   200,
   100
@@ -158,9 +158,9 @@ VALUES (
 
 INSERT INTO public.doctors (id, profile_id, specialty_id)
 VALUES (
-  '77777777-7777-7777-7777-777777777777',
-  '22222222-2222-2222-2222-222222222222',
-  '44444444-4444-4444-4444-444444444444'
+  '77777777-7777-4777-8777-777777777777',
+  '22222222-2222-4222-8222-222222222222',
+  '44444444-4444-4444-8444-444444444444'
 );
 
 -- ------------------------------------------------------------
@@ -169,8 +169,8 @@ VALUES (
 
 INSERT INTO public.patients (id, profile_id, phone, date_of_birth, gender)
 VALUES (
-  '66666666-6666-6666-6666-666666666666',
-  '33333333-3333-3333-3333-333333333333',
+  '66666666-6666-4666-8666-666666666666',
+  '33333333-3333-4333-8333-333333333333',
   '+201012345678',
   '1995-04-12',
   'male'
@@ -182,10 +182,10 @@ VALUES (
 
 INSERT INTO public.notification_preferences (user_id, notification_type)
 VALUES
-  ('11111111-1111-1111-1111-111111111111', 'user_registration'),
-  ('22222222-2222-2222-2222-222222222222', 'appointments'),
-  ('33333333-3333-3333-3333-333333333333', 'appointments'),
-  ('33333333-3333-3333-3333-333333333333', 'medicine');
+  ('11111111-1111-4111-8111-111111111111', 'user_registration'),
+  ('22222222-2222-4222-8222-222222222222', 'appointments'),
+  ('33333333-3333-4333-8333-333333333333', 'appointments'),
+  ('33333333-3333-4333-8333-333333333333', 'medicine');
 
 -- ------------------------------------------------------------
 -- Clinic settings (single row for now)
@@ -205,7 +205,7 @@ INSERT INTO public.clinic (
   timezone
 )
 VALUES (
-  '55555555-5555-5555-5555-555555555555',
+  '55555555-5555-4555-8555-555555555555',
   'HealthCare Clinic',
   'General clinic for appointments and follow-ups.',
   '01239482371',

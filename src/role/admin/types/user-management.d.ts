@@ -1,21 +1,76 @@
-export type Role = "doctor" | "admin" | "patient";
+import type { Dispatch, FormEvent, SetStateAction } from "react";
+import type {
+  DoctorAccountData,
+  PatientAccountData,
+} from "@/shared/types/auth";
 
-export interface commonUserData {
+export type ManagedRole = "doctor" | "patient";
+
+export type PatientGender = "male" | "female";
+
+export type SpecialtyOption = {
   id: string;
   name: string;
-  role: Role;
-  joinDate: string;
-}
+};
 
-export interface adminRecord extends commonUserData {
+export type DoctorUser = DoctorAccountData & {
   email: string;
-}
-export interface doctorRecord extends adminRecord {
-  specialty: string;
-  patients: number;
-}
-export interface patientRecord extends commonUserData {
-  phone: string;
-}
+};
 
-export type UserRecord = adminRecord | doctorRecord | patientRecord;
+export type PatientUser = PatientAccountData;
+
+export type UserRecord = DoctorUser | PatientUser;
+
+// ------------------------------------------------------------
+// User Management form shared types
+// ------------------------------------------------------------
+
+export type CommonFormData = {
+  role: ManagedRole | undefined;
+  firstName: string;
+  lastName: string;
+  password: string;
+};
+
+export type DoctorFormData = {
+  email: string;
+  specialtyId: string;
+};
+
+export type PatientFormData = {
+  phone: string;
+  dateOfBirth: string;
+  gender: PatientGender | "";
+};
+
+export type UserSaveMode = "created" | "updated";
+
+export type UserFormSharedProps = {
+  commonData: CommonFormData;
+  setCommonData: Dispatch<SetStateAction<CommonFormData>>;
+  doctorData: DoctorFormData;
+  setDoctorData: Dispatch<SetStateAction<DoctorFormData>>;
+  patientData: PatientFormData;
+  setPatientData: Dispatch<SetStateAction<PatientFormData>>;
+  availableSpecialties: SpecialtyOption[];
+  specialtiesLoading: boolean;
+  isEditing: boolean;
+  saving: boolean;
+};
+
+export type SecondFaceProps = UserFormSharedProps & {
+  onCancel: () => void;
+  onBack: () => void;
+  onSubmit: (e: FormEvent<HTMLFormElement>) => void;
+};
+
+export type AddNewUserProps = UserFormSharedProps & {
+  open: boolean;
+  face: 1 | 2;
+  editingUser: UserRecord | null;
+  openCreate: () => void;
+  handleOpenChange: (open: boolean) => void;
+  handleNext: () => void;
+  handleBack: () => void;
+  handleSubmit: (e: FormEvent<HTMLFormElement>) => void;
+};

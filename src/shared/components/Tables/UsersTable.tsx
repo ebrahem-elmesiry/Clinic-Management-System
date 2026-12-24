@@ -1,32 +1,34 @@
 "use client";
 
-import { Edit, Trash2 } from "lucide-react";
+import { Ban, Edit } from "lucide-react";
 import StatusBadge from "@/shared/components/Appointments/StatusBadge";
-import {
-  adminRecord,
-  doctorRecord,
-  UserRecord,
-} from "@/role/admin/types/user-management";
+import type { DoctorUser, UserRecord } from "@/role/admin/types/user-management";
 
 interface UsersTableProps {
   users: UserRecord[];
   onEdit: (user: UserRecord) => void;
-  onDelete: (id: string) => void;
+  onDisable: (user: UserRecord) => void;
+  savingId?: string | null;
+}
+
+function isDoctor(user: UserRecord): user is DoctorUser {
+  return user.role === "doctor";
+}
+
+function formatJoinDate(value: string): string {
+  return new Date(value).toLocaleDateString("en-US", {
+    month: "short",
+    day: "numeric",
+    year: "numeric",
+  });
 }
 
 export default function UsersTable({
   users,
   onEdit,
-  onDelete,
+  onDisable,
+  savingId,
 }: UsersTableProps) {
-  function isDoctor(user: UserRecord): user is doctorRecord {
-    return user.role === "doctor";
-  }
-
-  function isAdmin(user: UserRecord): user is adminRecord {
-    return user.role === "admin";
-  }
-
   return (
     <div className="w-full bg-white dark:bg-gray-800 rounded-xl shadow-sm border border-gray-200 dark:border-gray-700 overflow-x-auto">
       <table className="min-w-160">
@@ -45,6 +47,9 @@ export default function UsersTable({
               Join Date
             </th>
             <th className="px-6 py-4 text-left text-sm text-gray-600 dark:text-gray-400">
+              Status
+            </th>
+            <th className="px-6 py-4 text-left text-sm text-gray-600 dark:text-gray-400">
               Actions
             </th>
           </tr>
@@ -61,7 +66,7 @@ export default function UsersTable({
                     {user.name}
                   </p>
                   <p className="text-xs text-gray-500 dark:text-gray-400">
-                    {isDoctor(user) || isAdmin(user) ? user.email : user.phone}
+                    {isDoctor(user) ? user.email : user.phone}
                   </p>
                 </div>
               </td>
@@ -69,26 +74,41 @@ export default function UsersTable({
                 <StatusBadge status={user.role} />
               </td>
               <td className="px-6 py-4 text-sm text-gray-900 dark:text-gray-100">
-                {isDoctor(user) ? user.specialty : "N/A"}
+                {isDoctor(user) ? user.specialtyName : "N/A"}
               </td>
               <td className="px-6 py-4 text-sm text-gray-600 dark:text-gray-400">
-                {user.joinDate}
+                {formatJoinDate(user.createdAt)}
+              </td>
+              <td className="px-6 py-4">
+                <StatusBadge status={user.isActive ? "active" : "inactive"} />
               </td>
               <td className="px-6 py-4">
                 <div className="flex items-center gap-2">
                   <button
+                    type="button"
                     onClick={() => onEdit(user)}
-                    className="p-2 text-blue-600 dark:text-blue-400 hover:bg-blue-50 dark:hover:bg-blue-900/30 rounded"
+                    disabled={!user.isActive || savingId === user.id}
+                    className="p-2 text-blue-600 dark:text-blue-400 hover:bg-blue-50 dark:hover:bg-blue-900/30 rounded disabled:opacity-40 disabled:pointer-events-none"
                     aria-label="Edit user"
+                    title={
+                      user.isActive
+                        ? "Edit user"
+                        : "Disabled accounts cannot be edited"
+                    }
                   >
                     <Edit className="w-4 h-4" />
                   </button>
                   <button
-                    onClick={() => onDelete(user.id)}
-                    className="p-2 text-red-600 dark:text-red-400 hover:bg-red-50 dark:hover:bg-red-900/30 rounded"
-                    aria-label="Delete user"
+                    type="button"
+                    onClick={() => onDisable(user)}
+                    disabled={!user.isActive || savingId === user.id}
+                    className="p-2 text-red-600 dark:text-red-400 hover:bg-red-50 dark:hover:bg-red-900/30 rounded disabled:opacity-40 disabled:pointer-events-none"
+                    aria-label="Disable user"
+                    title={
+                      user.isActive ? "Disable user" : "Account is disabled"
+                    }
                   >
-                    <Trash2 className="w-4 h-4" />
+                    <Ban className="w-4 h-4" />
                   </button>
                 </div>
               </td>

@@ -1,5 +1,7 @@
-import { nameRegex } from "@/role/admin/validations/settings/validation";
 import * as z from "zod";
+
+const nameRegex = /^[A-Za-z]+(?: [A-Za-z]+)*$/;
+
 const profileBase = z.object({
   firstName: z
     .string()

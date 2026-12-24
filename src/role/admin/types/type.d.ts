@@ -1,10 +1,5 @@
 // Dashboard
-import {
-  actionColorClass,
-  colorClasses,
-  roleStats,
-  userManagementClasses,
-} from "../constants";
+import { actionColorClass } from "../constants";
 
 export interface StatisticsCardType {
   title: string;

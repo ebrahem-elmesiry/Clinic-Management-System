@@ -1,13 +1,13 @@
 "use client";
 
-import { Stethoscope, Shield, User } from "lucide-react";
+import { Stethoscope, User } from "lucide-react";
 import { Button } from "@/shared/components/ui/button";
 import { DialogHeader, DialogTitle } from "@/shared/components/ui/dialog";
-import { Role } from "@/role/admin/types/user-management";
+import type { ManagedRole } from "@/role/admin/types/user-management";
 
 interface FirstFaceProps {
-  role: Role | undefined;
-  onSelectRole: (role: Role) => void;
+  role: ManagedRole | undefined;
+  onSelectRole: (role: ManagedRole) => void;
   onCancel: () => void;
   onNext: () => void;
 }
@@ -23,7 +23,7 @@ export default function FirstFace({
       <DialogHeader>
         <DialogTitle>Select role</DialogTitle>
       </DialogHeader>
-      <div className="grid grid-cols-3 gap-4 mt-4">
+      <div className="grid grid-cols-2 gap-4 mt-4">
         <Button
           type="button"
           variant="outline"
@@ -41,24 +41,6 @@ export default function FirstFace({
             }`}
           />
           <span className="text-sm font-medium">Doctor</span>
-        </Button>
-        <Button
-          type="button"
-          variant="outline"
-          size="lg"
-          onClick={() => onSelectRole("admin")}
-          className={`flex flex-col items-center gap-2 p-6 border-2 rounded-xl h-auto w-full transition ${
-            role === "admin"
-              ? "border-purple-600 bg-purple-50 dark:bg-purple-950/30"
-              : "border-gray-200 dark:border-slate-700"
-          }`}
-        >
-          <Shield
-            className={`w-6! h-6! ${
-              role === "admin" ? "text-purple-600" : "text-gray-500"
-            }`}
-          />
-          <span className="text-sm font-medium">Admin</span>
         </Button>
         <Button
           type="button"

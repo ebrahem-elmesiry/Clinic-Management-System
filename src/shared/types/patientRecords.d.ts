@@ -18,10 +18,6 @@ export interface PatientProfile {
   lastVisit: string;
 }
 
-export type AddPatientForm = Omit<z.infer<typeof patientSchema>, "gender"> & {
-  gender: Gender | null;
-};
-
 export type Tab = "visit-history" | "prescriptions" | "vitals";
 
 export interface VisitPrescription {
