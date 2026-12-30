@@ -6,7 +6,7 @@ import {
   createDoctor,
   createPatient,
   disableAccount,
-  getAvailableSpecialties,
+  getDoctorSpecialtyOptions,
   getUsers,
   updateDoctor,
   updatePatient,
@@ -17,7 +17,7 @@ import {
   type CreatePatientInput,
   type UpdateDoctorInput,
   type UpdatePatientInput,
-} from "@/server/validation";
+} from "@/shared/validation/user-management";
 import type {
   SpecialtyOption,
   UserRecord,
@@ -55,11 +55,11 @@ export async function getUsersAction(): Promise<UsersActionResult> {
   }
 }
 
-export async function getAvailableSpecialtiesAction(
+export async function getDoctorSpecialtyOptionsAction(
   profileId: string | null,
 ): Promise<SpecialtiesOptionsActionResult> {
   try {
-    const specialties = await getAvailableSpecialties(profileId);
+    const specialties = await getDoctorSpecialtyOptions(profileId);
     return { success: true, specialties };
   } catch (error) {
     return { success: false, error: toErrorMessage(error) };

@@ -16,7 +16,7 @@ import {
   adminProfileSchema,
   doctorProfileSchema,
   patientProfileSchema,
-} from "@/shared/validations/validations";
+} from "@/shared/validations/validations-maybeDelete";
 
 export default function ProfileInputsHook(
   profile: Profile,

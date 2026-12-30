@@ -6,7 +6,7 @@ import { toast } from "sonner";
 import {
   createDoctorAction,
   createPatientAction,
-  getAvailableSpecialtiesAction,
+  getDoctorSpecialtyOptionsAction,
   updateDoctorAction,
   updatePatientAction,
   type AccountActionResult,
@@ -188,7 +188,7 @@ export default function AddNewUserHook({
     setSpecialtiesLoading(true);
     setAvailableSpecialties((prev) => (prev.length === 0 ? prev : []));
 
-    void getAvailableSpecialtiesAction(editingDoctorId ?? null)
+    void getDoctorSpecialtyOptionsAction(editingDoctorId ?? null)
       .then((result) => {
         if (cancelled) return;
 

@@ -29,6 +29,11 @@ export default function useAppointmentModalHook() {
       "",
       query ? `${pathname}?${query}` : pathname,
     );
+    // router.replace(
+    //   null,
+    //   "",
+    //   query ? `${pathname}?${query}` : pathname,
+    // );
   }
 
   function openCreateModal() {

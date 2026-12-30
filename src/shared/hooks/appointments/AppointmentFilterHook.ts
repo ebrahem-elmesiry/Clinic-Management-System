@@ -1,18 +1,29 @@
 "use client";
 
-import { useState } from "react";
+import { useEffect, useState, useTransition } from "react";
 import { usePathname, useRouter, useSearchParams } from "next/navigation";
 
 export default function AppointmentFilterHook() {
   const searchParams = useSearchParams();
   const router = useRouter();
   const pathname = usePathname();
-  const [search, setSearch] = useState("");
+  const [isPending, startTransition] = useTransition();
+  const [search, setSearch] = useState(searchParams.get("search") ?? "");
+
+  useEffect(() => {
+    setSearch(searchParams.get("search") ?? "");
+  }, [searchParams]);
 
   function replaceParams(update: (params: URLSearchParams) => void) {
     const params = new URLSearchParams(searchParams.toString());
     update(params);
-    router.replace(`${pathname}?${params.toString()}`, { scroll: false });
+    const query = params.toString();
+
+    startTransition(() => {
+      router.replace(query ? `${pathname}?${query}` : pathname, {
+        scroll: false,
+      });
+    });
   }
 
   function handleSearch(text: string) {
@@ -25,7 +36,7 @@ export default function AppointmentFilterHook() {
     });
   }
 
-  function handleFilter(type: "status" | "doctor", value: string) {
+  function handleFilter(type: "status" | "specialty", value: string) {
     replaceParams((params) => {
       if (!value || value === "all") {
         params.delete(type);
@@ -35,5 +46,13 @@ export default function AppointmentFilterHook() {
     });
   }
 
-  return { search, setSearch, handleSearch, handleFilter };
+  return {
+    search,
+    setSearch,
+    handleSearch,
+    handleFilter,
+    isPending,
+    selectedStatus: searchParams.get("status") ?? "all",
+    selectedSpecialty: searchParams.get("specialty") ?? "all",
+  };
 }

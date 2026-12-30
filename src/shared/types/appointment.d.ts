@@ -1,4 +1,8 @@
-export type AppointmentStatus = "pending" | "completed" | "cancelled";
+import type {
+  AppointmentListStatus,
+  CreateAppointmentInput,
+} from "@/shared/validation/appointment";
+import type { UserRole } from "./Roletype";
 
 export interface Specialty {
   id: string;
@@ -6,6 +10,23 @@ export interface Specialty {
   doctor_id: string;
   price: number;
 }
+
+export type BookedTimeRange = {
+  start_time: string;
+  end_time: string;
+};
+
+export type AppointmentFilterSpecialty = {
+  id: string;
+  name: string;
+};
+
+export type PatientBookingSpecialty = {
+  id: string;
+  name: string;
+  doctorName: string;
+  consultationPrice: number;
+};
 
 export interface Doctor {
   id: string;
@@ -23,20 +44,33 @@ export interface Patient {
   gender: "Male" | "Female";
 }
 
-export interface Appointment {
+export interface Appointment extends BookedTimeRange {
   id: string;
   date: string;
-  start_time: string;
-  end_time: string;
-  status: AppointmentStatus;
+  status: AppointmentListStatus;
   reason: string;
   patient: Patient;
   doctor: Doctor;
   clinic_id: string;
 }
 
-export interface AppointmentMonth {
-  start: string;
-  end: string;
-  appointments: Appointment[];
+export interface AppointmentListRecord
+  extends BookedTimeRange, CreateAppointmentInput {
+  id: string;
+  patient_id: string;
+  doctor_id: string;
+  type: "regular" | "follow_up";
+  status: AppointmentListStatus;
+  appointment_price: number;
+  cancellation_reason: string | null;
+  cancelled_by: string | null;
+  cancelled_at: string | null;
+  cancelled_by_role: UserRole | null;
+  parent_appointment_id: string | null;
+  created_at: string;
+  patient_name: string;
+  doctor_name: string;
+  specialty_name: string;
 }
+
+

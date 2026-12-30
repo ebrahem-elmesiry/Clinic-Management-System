@@ -13,19 +13,19 @@ import {
   rollbackDoctor,
   rollbackPatient,
 } from "../helpers/auth";
+import { parseInput } from "../validation";
 import {
   createDoctorSchema,
   createPatientSchema,
   disableAccountSchema,
-  getAvailableSpecialtiesSchema,
-  parseInput,
+  getDoctorSpecialtyOptionsSchema,
   updateDoctorSchema,
   updatePatientSchema,
   type CreateDoctorInput,
   type CreatePatientInput,
   type UpdateDoctorInput,
   type UpdatePatientInput,
-} from "../validation";
+} from "@/shared/validation/user-management";
 import type {
   CurrentDoctorRow,
   CurrentPatientRow,
@@ -34,7 +34,6 @@ import type {
 import type {
   DoctorUser,
   PatientUser,
-  SpecialtyOption,
   UserRecord,
 } from "@/role/admin/types/user-management";
 
@@ -118,19 +117,23 @@ export async function getUsers(): Promise<UserRecord[]> {
   return users;
 }
 
+export type DoctorSpecialtyOption = {
+  id: string;
+  name: string;
+};
+
 /**
- * Available specialties for the Doctor form.
- * Active specialties not assigned to another doctor; when editing,
- * the doctor's own specialty stays selectable.
+ * Active specialties not linked to any doctor (Admin doctor form only).
+ * When editing a doctor, the doctor's own specialty is excluded too.
  */
-export async function getAvailableSpecialties(
+export async function getDoctorSpecialtyOptions(
   profileId?: string | null,
-): Promise<SpecialtyOption[]> {
+): Promise<DoctorSpecialtyOption[]> {
   const { supabase } = await requireActor(["admin"]);
-  const data = parseInput(getAvailableSpecialtiesSchema, { profileId });
+  const data = parseInput(getDoctorSpecialtyOptionsSchema, { profileId });
 
   const { data: specialties, error } = await supabase.rpc(
-    "get_available_specialties",
+    "get_doctor_specialty_options",
     {
       p_profile_id: data.profileId ?? null,
     },
@@ -140,7 +143,9 @@ export async function getAvailableSpecialties(
     throw appErrorFromRpc(error);
   }
 
-  return (specialties ?? []) as SpecialtyOption[];
+  return (Array.isArray(specialties)
+    ? specialties
+    : []) as DoctorSpecialtyOption[];
 }
 
 /**

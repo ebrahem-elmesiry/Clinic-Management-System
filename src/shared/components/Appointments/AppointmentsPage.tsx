@@ -1,58 +1,27 @@
 "use client";
 
-import { Suspense, useEffect, useMemo, useState } from "react";
-import { useRouter, useSearchParams } from "next/navigation";
+import { Suspense } from "react";
 import AppointmentFilter from "@/shared/components/Appointments/AppointmentFilter";
 import PageTitleWithButton from "@/shared/components/page-title/PageTitleWithButton";
 import AppointmentComponent from "@/shared/components/Appointments/AppointmentComponent";
 import AppointmentHeaderAction from "@/shared/components/Appointments/AppointmentHeaderAction";
-import { Appointment } from "@/shared/types/appointment";
-import { toast } from "sonner";
-import { useAppointmentContext } from "@/shared/context/AppointmentContext";
+import type {
+  AppointmentFilterSpecialty,
+  AppointmentListRecord,
+} from "@/shared/types/appointment";
+import useAppointmentsPage from "@/shared/hooks/appointments/useAppointmentsPage";
 
 interface AppointmentsPageProps {
-  initialAppointments: Appointment[];
+  initialAppointments: AppointmentListRecord[];
+  filterSpecialties?: AppointmentFilterSpecialty[];
 }
 
 export default function AppointmentsPage({
   initialAppointments,
+  filterSpecialties = [],
 }: AppointmentsPageProps) {
-  const searchParams = useSearchParams();
-  const { setAppointmentsDB, appointmentsDB } = useAppointmentContext();
-  const [pending, setPending] = useState(true);
-
-  useEffect(() => {
-    setPending(true);
-    const timer = setTimeout(() => {
-      setAppointmentsDB(initialAppointments);
-      setPending(false);
-    }, 500);
-
-    return () => clearTimeout(timer);
-  }, [initialAppointments]);
-
-  const filteredAppointments = useMemo(() => {
-    const search = searchParams.get("search")?.toLowerCase().trim() ?? "";
-    const status = searchParams.get("status");
-    const doctor = searchParams.get("doctor")?.toLowerCase().trim() ?? "";
-
-    return (
-      appointmentsDB
-        ?.filter((a) => a.patient.name.toLowerCase().trim().includes(search))
-        .filter((a) => !status || a.status === status)
-        .filter((a) => a.doctor.name.toLowerCase().trim().includes(doctor)) ||
-      []
-    );
-  }, [searchParams, appointmentsDB]);
-
-  function handleCancel(id: string) {
-    setAppointmentsDB((prev) => prev.filter((ap) => ap.id !== id));
-    toast.success("Appointment cancelled.");
-  }
-  const router = useRouter();
-  function handleStart(appointmentId: string) {
-    router.push(`/doctor/visit-notes?appointment_id=${appointmentId}`);
-  }
+  const { appointments, handleCreated, handleCancel, handleStart } =
+    useAppointmentsPage(initialAppointments);
 
   return (
     <div className="space-y-6">
@@ -61,19 +30,18 @@ export default function AppointmentsPage({
         subtitle="Schedule and manage appointments"
         action={
           <Suspense>
-            <AppointmentHeaderAction />
+            <AppointmentHeaderAction onCreated={handleCreated} />
           </Suspense>
         }
       />
       <Suspense>
-        <AppointmentFilter />
+        <AppointmentFilter specialties={filterSpecialties} />
       </Suspense>
 
       <AppointmentComponent
         startAppointment={handleStart}
-        appointments={filteredAppointments || []}
+        appointments={appointments}
         onCancel={handleCancel}
-        pending={pending}
       />
     </div>
   );

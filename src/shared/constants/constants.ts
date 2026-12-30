@@ -32,12 +32,6 @@ export const tabs: SettingsTabItem[] = [
   { id: "specialties", label: "Specialties", icon: Stethoscope, admin: true },
 ];
 
-export const appointmentReasons = [
-  { value: "check-up", label: "Regular Checkup" },
-  { value: "follow-up", label: "Follow-up" },
-  { value: "consultation", label: "Consultation" },
-];
-
 export const menuItems: Record<UserRole, NavItem[]> = {
   doctor: [
     { href: "/doctor/dashboard", label: "Dashboard", icon: LayoutDashboard },

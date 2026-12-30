@@ -2,13 +2,17 @@
 
 import { useAuth } from "@/providers/AuthProvider";
 import AddNewAppointmentModal from "@/role/patient/modals/addNewAppointment/AddNewAppointment";
-import { useAppointmentContext } from "@/shared/context/AppointmentContext";
+import useAppointmentModalHook from "@/shared/hooks/appointments/AppointmentModalHook";
+import type { AppointmentListRecord } from "@/shared/types/appointment";
 
-import useAppointmentModalHook from "@/shared/hooks/AppointmentModalHook";
+interface AppointmentHeaderActionProps {
+  onCreated: (appointment: AppointmentListRecord) => void;
+}
 
-export default function AppointmentHeaderAction() {
+export default function AppointmentHeaderAction({
+  onCreated,
+}: AppointmentHeaderActionProps) {
   const { role } = useAuth();
-  const { clinicInfo, setAppointmentsDB } = useAppointmentContext();
 
   const { isCreateOpen, openCreateModal, closeCreateModal } =
     useAppointmentModalHook();
@@ -21,8 +25,7 @@ export default function AppointmentHeaderAction() {
       onOpenChange={(open: boolean) =>
         open ? openCreateModal() : closeCreateModal()
       }
-      setAppointmentsDB={setAppointmentsDB}
-      clinicInfo={clinicInfo}
+      onCreated={onCreated}
     />
   );
 }

@@ -1,24 +1,12 @@
 import AppointmentsPage from "@/shared/components/Appointments/AppointmentsPage";
-import { appointmentsMonth } from "@/shared/constants/appointments";
+import { loadAppointmentsPageData } from "@/app/(shell)/appointments/page-data";
 
-export default async function page({
+export default async function Page({
   searchParams,
 }: {
-  searchParams: Promise<{ month: string }>;
+  searchParams: Promise<Record<string, string | string[] | undefined>>;
 }) {
-  const date = new Date();
-  const firstDay = new Date(date.getFullYear(), date.getMonth(), 1);
+  const { appointments } = await loadAppointmentsPageData(await searchParams);
 
-  const formattedDate = [
-    firstDay.getFullYear(),
-    String(firstDay.getMonth() + 1).padStart(2, "0"),
-    String(firstDay.getDate()).padStart(2, "0"),
-  ].join("-");
-
-  const { month } = await searchParams;
-  const thisMonth = month ? `${month}-01` : formattedDate;
-  const appointments = appointmentsMonth.find((a) => a.start === thisMonth)!;
-  return (
-    <AppointmentsPage initialAppointments={appointments?.appointments || []} />
-  );
+  return <AppointmentsPage initialAppointments={appointments} />;
 }

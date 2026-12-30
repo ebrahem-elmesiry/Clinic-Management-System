@@ -8,14 +8,29 @@ import {
   SelectTrigger,
   SelectValue,
 } from "@/shared/components/ui/select";
-import AppointmentFilterHook from "@/shared/hooks/AppointmentFilterHook";
+import AppointmentFilterHook from "@/shared/hooks/appointments/AppointmentFilterHook";
 import { useAuth } from "@/providers/AuthProvider";
-import { APPOINTMENT_STATUSES, doctors } from "@/shared/constants/appointments";
+import { APPOINTMENT_STATUSES } from "@/shared/constants/appointments";
+import type { AppointmentFilterSpecialty } from "@/shared/types/appointment";
 
-export default function AppointmentFilter() {
-  const { search, setSearch, handleSearch, handleFilter } =
-    AppointmentFilterHook();
+interface AppointmentFilterProps {
+  specialties?: AppointmentFilterSpecialty[];
+}
+
+export default function AppointmentFilter({
+  specialties = [],
+}: AppointmentFilterProps) {
+  const {
+    search,
+    setSearch,
+    handleSearch,
+    handleFilter,
+    isPending,
+    selectedStatus,
+    selectedSpecialty,
+  } = AppointmentFilterHook();
   const { role } = useAuth();
+  const canFilterBySpecialty = role === "admin" || role === "patient";
 
   return (
     <div className="bg-white dark:bg-gray-800 rounded-xl shadow-sm border border-gray-200 dark:border-gray-700 p-6">
@@ -26,27 +41,33 @@ export default function AppointmentFilter() {
             value={search}
             onChange={setSearch}
             onSubmit={handleSearch}
+            loading={isPending}
           />
         </div>
-        {role === "admin" && (
-          <Select onValueChange={(value) => handleFilter("doctor", value)}>
+        {canFilterBySpecialty && (
+          <Select
+            value={selectedSpecialty}
+            onValueChange={(value) => handleFilter("specialty", value)}
+            disabled={isPending}
+          >
             <SelectTrigger className="w-45">
-              <SelectValue placeholder="Filter by Doctor" />
+              <SelectValue placeholder="Filter by Specialty" />
             </SelectTrigger>
             <SelectContent>
-              <SelectItem value="all">All Doctors</SelectItem>
-              {doctors.map((d) => (
-                <SelectItem
-                  key={d.id}
-                  value={d.name.toLocaleLowerCase().trim()}
-                >
-                  {d.name}
+              <SelectItem value="all">All Specialties</SelectItem>
+              {specialties.map((specialty) => (
+                <SelectItem key={specialty.id} value={specialty.id}>
+                  {specialty.name}
                 </SelectItem>
               ))}
             </SelectContent>
           </Select>
         )}
-        <Select onValueChange={(value) => handleFilter("status", value)}>
+        <Select
+          value={selectedStatus}
+          onValueChange={(value) => handleFilter("status", value)}
+          disabled={isPending}
+        >
           <SelectTrigger className="w-45">
             <SelectValue placeholder="Filter by Status" />
           </SelectTrigger>
@@ -54,7 +75,8 @@ export default function AppointmentFilter() {
             <SelectItem value="all">All Status</SelectItem>
             {APPOINTMENT_STATUSES.map((status) => (
               <SelectItem key={status} value={status}>
-                {status.charAt(0).toUpperCase() + status.slice(1)}
+                {status.charAt(0).toUpperCase() +
+                  status.slice(1).replace(/_/g, " ")}
               </SelectItem>
             ))}
           </SelectContent>

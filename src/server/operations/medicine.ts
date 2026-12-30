@@ -1,11 +1,11 @@
 import { requireActor } from "../auth";
 import { appErrorFromRpc } from "../errors";
+import { parseInput } from "../validation";
 import {
   disableMedicineSchema,
-  parseInput,
   replaceMedicineSchema,
   type ReplaceMedicineInput,
-} from "../validation";
+} from "@/shared/validation/appointment";
 
 /**
  * Replace = disable the old version + insert a new active version.

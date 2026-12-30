@@ -5,11 +5,11 @@ import { redirect } from "next/navigation";
 import { ROLE_HOME } from "@/shared/constants/roles";
 import { AppError, appErrorFromRpc } from "@/server/errors";
 import { createSessionClient } from "@/server/supabase-session";
+import { parseInput } from "@/server/validation";
 import {
   createPatientSchema,
   normalizePhone,
-  parseInput,
-} from "@/server/validation";
+} from "@/shared/validation/user-management";
 import { UserRole } from "@/shared/types/Roletype";
 import { signInInputSchema } from "@/shared/components/auth/validation/validation";
 

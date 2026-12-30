@@ -1,26 +1,84 @@
 "use client";
 
+import { useState } from "react";
+import { format, isValid } from "date-fns";
 import { Button } from "@/shared/components/ui/button";
-import { User } from "lucide-react";
+import { Loader2, User } from "lucide-react";
 import StatusBadge from "@/shared/components/Appointments/StatusBadge";
-import { Appointment } from "@/shared/types/appointment";
+import type { AppointmentListRecord } from "@/shared/types/appointment";
+import type { CancellationReason } from "@/shared/validation/appointment";
 import { handleTime } from "@/shared/utils/handlers";
 import { useAuth } from "@/providers/AuthProvider";
+import {
+  Dialog,
+  DialogContent,
+  DialogFooter,
+  DialogHeader,
+  DialogTitle,
+} from "@/shared/components/ui/dialog";
+import {
+  Select,
+  SelectContent,
+  SelectItem,
+  SelectTrigger,
+  SelectValue,
+} from "@/shared/components/ui/select";
 
 interface AppointmentTableProps {
-  onCancel: (id: string) => void;
-  appointments: Appointment[];
+  onCancel: (
+    appointmentId: string,
+    reason?: CancellationReason,
+  ) => Promise<boolean>;
+  appointments: AppointmentListRecord[];
   startAppointment: (id: string) => void;
 }
+
+const ADMIN_CANCEL_REASONS: {
+  value: CancellationReason;
+  label: string;
+}[] = [
+  { value: "PATIENT_NO_SHOW", label: "Patient did not attend" },
+  { value: "DOCTOR_NO_SHOW", label: "Doctor did not attend" },
+];
+
+const CANCELLATION_REASON_LABELS: Record<string, string> = {
+  PATIENT_CANNOT_ATTEND: "Patient cannot attend",
+  PATIENT_NO_SHOW: "Patient did not attend",
+  DOCTOR_NO_SHOW: "Doctor did not attend",
+};
 
 export default function AppointmentTable({
   onCancel,
   startAppointment,
   appointments,
 }: AppointmentTableProps) {
-  const { role } = useAuth();
+  const { role, actor } = useAuth();
   const isAdmin = role === "admin";
   const isDoctor = role === "doctor";
+  const isPatient = role === "patient";
+
+  const [cancelingId, setCancelingId] = useState<string | null>(null);
+  const [adminTarget, setAdminTarget] = useState<AppointmentListRecord | null>(
+    null,
+  );
+  const [adminReason, setAdminReason] = useState<CancellationReason | "">("");
+
+  async function cancelAppointment(
+    appointmentId: string,
+    reason?: CancellationReason,
+  ) {
+    setCancelingId(appointmentId);
+    try {
+      const success = await onCancel(appointmentId, reason);
+      if (success) {
+        setAdminTarget(null);
+        setAdminReason("");
+      }
+    } finally {
+      setCancelingId(null);
+    }
+  }
+
   return (
     <div className="bg-white dark:bg-gray-800 rounded-xl shadow-sm border border-gray-200 dark:border-gray-700 overflow-hidden">
       <div className="overflow-x-auto">
@@ -45,23 +103,50 @@ export default function AppointmentTable({
               <th className="px-6 py-4 text-left text-sm text-gray-600 dark:text-gray-400">
                 Date
               </th>
-              {(isAdmin || isDoctor) && (
-                <th className="px-6 py-4 text-left text-sm text-gray-600 dark:text-gray-400">
-                  Actions
-                </th>
-              )}
+              <th className="px-6 py-4 text-left text-sm text-gray-600 dark:text-gray-400">
+                Actions
+              </th>
             </tr>
           </thead>
           <tbody className="divide-y divide-gray-200 dark:divide-gray-700">
             {appointments.length > 0 ? (
-              appointments?.map((appointment) => {
+              appointments.map((appointment) => {
                 const startTime = handleTime(appointment.start_time);
                 const endTime = handleTime(appointment.end_time);
-                const isCancelledOrCompleted =
-                  appointment.status === "cancelled" ||
-                  appointment.status === "completed";
+                const canStart =
+                  isDoctor &&
+                  (appointment.status === "confirmed" ||
+                    appointment.status === "in_progress");
+                const canCancel =
+                  (isPatient && appointment.status === "confirmed") ||
+                  ((isDoctor || isAdmin) &&
+                    (appointment.status === "confirmed" ||
+                      appointment.status === "in_progress"));
+                const isRowCanceling = cancelingId === appointment.id;
+                const isCancelled = appointment.status === "cancelled";
+                const cancellationReasonLabel = appointment.cancellation_reason
+                  ? (CANCELLATION_REASON_LABELS[
+                      appointment.cancellation_reason
+                    ] ?? appointment.cancellation_reason)
+                  : null;
+                const cancelledByLabel =
+                  appointment.cancelled_by === actor.id
+                    ? "You"
+                    : appointment.cancelled_by_role === "patient"
+                      ? "Patient"
+                      : appointment.cancelled_by_role === "doctor"
+                        ? "Doctor"
+                        : appointment.cancelled_by_role === "admin"
+                          ? "Admin"
+                          : "Unknown";
+                const cancelledAt = appointment.cancelled_at
+                  ? new Date(appointment.cancelled_at)
+                  : null;
+                const formattedCancelledAt =
+                  cancelledAt && isValid(cancelledAt)
+                    ? format(cancelledAt, "MMM d, yyyy · h:mm a")
+                    : null;
 
-                console.log("isCancelledOrCompleted", isCancelledOrCompleted);
                 return (
                   <tr
                     key={appointment.id}
@@ -73,7 +158,7 @@ export default function AppointmentTable({
                           <User className="w-4 h-4 text-white" />
                         </div>
                         <span className="text-sm text-gray-900 dark:text-gray-100">
-                          {appointment.patient?.name ?? "Unknown patient"}
+                          {appointment.patient_name || "Unknown patient"}
                         </span>
                       </div>
                     </td>
@@ -84,11 +169,11 @@ export default function AppointmentTable({
                     </td>
 
                     <td className="px-6 py-4 text-sm text-gray-900 dark:text-gray-100">
-                      {appointment.doctor?.name}
+                      {appointment.doctor_name}
                     </td>
 
                     <td className="px-6 py-4 text-sm text-gray-600 dark:text-gray-400">
-                      {appointment.reason}
+                      {appointment.reason ?? "—"}
                     </td>
 
                     <td className="px-6 py-4">
@@ -99,34 +184,67 @@ export default function AppointmentTable({
                       {appointment.date}
                     </td>
 
-                    {isDoctor && !isCancelledOrCompleted && (
-                      <td className="px-6 py-4">
-                        <Button
-                          variant="outline"
-                          size="sm"
-                          onClick={() => startAppointment(appointment.id)}
-                        >
-                          Start Visit
-                        </Button>
-                      </td>
-                    )}
-                    {isAdmin && (
-                      <td className="px-6 py-4">
-                        <Button
-                          variant="outline"
-                          size="sm"
-                          onClick={() => onCancel(appointment.id)}
-                        >
-                          Cancel
-                        </Button>
-                      </td>
-                    )}
+                    <td className="px-6 py-4">
+                      {isCancelled ? (
+                        <div className="text-sm text-gray-600 dark:text-gray-400">
+                          <p className="font-medium">Appointment cancelled</p>
+                          <p className="text-xs">
+                            by {cancelledByLabel}
+                            {formattedCancelledAt
+                              ? ` · ${formattedCancelledAt}`
+                              : ""}
+                          </p>
+                          {cancellationReasonLabel && (
+                            <p className="text-xs">
+                              Reason: {cancellationReasonLabel}
+                            </p>
+                          )}
+                        </div>
+                      ) : (
+                      <div className="flex items-center gap-2">
+                        {canStart && (
+                          <Button
+                            variant="outline"
+                            size="sm"
+                            disabled={isRowCanceling}
+                            onClick={() => startAppointment(appointment.id)}
+                          >
+                            Start Visit
+                          </Button>
+                        )}
+                        {canCancel && (
+                          <Button
+                            variant="outline-danger"
+                            size="sm"
+                            disabled={Boolean(cancelingId)}
+                            onClick={() => {
+                              if (isAdmin) {
+                                setAdminTarget(appointment);
+                                setAdminReason("");
+                              } else {
+                                void cancelAppointment(appointment.id);
+                              }
+                            }}
+                          >
+                            {isRowCanceling ? (
+                              <>
+                                <Loader2 className="w-4 h-4 animate-spin" />
+                                Cancelling...
+                              </>
+                            ) : (
+                              "Cancel"
+                            )}
+                          </Button>
+                        )}
+                      </div>
+                      )}
+                    </td>
                   </tr>
                 );
               })
             ) : (
               <tr>
-                <td colSpan={6} className="text-center p-4 font-semibold">
+                <td colSpan={7} className="text-center p-4 font-semibold">
                   No Appointments Found
                 </td>
               </tr>
@@ -134,6 +252,79 @@ export default function AppointmentTable({
           </tbody>
         </table>
       </div>
+
+      {isAdmin && (
+        <Dialog
+          open={adminTarget !== null}
+          onOpenChange={(open) => {
+            if (!open && cancelingId) return;
+            if (!open) {
+              setAdminTarget(null);
+              setAdminReason("");
+            }
+          }}
+        >
+          <DialogContent>
+            <DialogHeader>
+              <DialogTitle>Cancel Appointment</DialogTitle>
+            </DialogHeader>
+            <div className="space-y-2">
+              <p className="text-sm text-gray-600 dark:text-gray-400">
+                Select the cancellation reason.
+              </p>
+              <Select
+                value={adminReason || undefined}
+                onValueChange={(value) =>
+                  setAdminReason(value as CancellationReason)
+                }
+                disabled={Boolean(cancelingId)}
+              >
+                <SelectTrigger>
+                  <SelectValue placeholder="Choose reason" />
+                </SelectTrigger>
+                <SelectContent>
+                  {ADMIN_CANCEL_REASONS.map((reason) => (
+                    <SelectItem key={reason.value} value={reason.value}>
+                      {reason.label}
+                    </SelectItem>
+                  ))}
+                </SelectContent>
+              </Select>
+            </div>
+            <DialogFooter>
+              <Button
+                type="button"
+                variant="outline"
+                disabled={Boolean(cancelingId)}
+                onClick={() => {
+                  setAdminTarget(null);
+                  setAdminReason("");
+                }}
+              >
+                Keep Appointment
+              </Button>
+              <Button
+                type="button"
+                variant="destructive"
+                disabled={!adminReason || Boolean(cancelingId)}
+                onClick={() => {
+                  if (!adminTarget || !adminReason || cancelingId) return;
+                  void cancelAppointment(adminTarget.id, adminReason);
+                }}
+              >
+                {cancelingId ? (
+                  <>
+                    <Loader2 className="w-4 h-4 animate-spin" />
+                    Cancelling...
+                  </>
+                ) : (
+                  "Cancel Appointment"
+                )}
+              </Button>
+            </DialogFooter>
+          </DialogContent>
+        </Dialog>
+      )}
     </div>
   );
 }

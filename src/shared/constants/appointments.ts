@@ -1,13 +1,9 @@
-import {
-  Appointment,
-  AppointmentMonth,
-  Doctor,
-  Specialty,
-} from "../types/appointment";
+﻿import { Doctor, Specialty } from "../types/appointment";
 
 export const APPOINTMENT_STATUSES = [
+  "confirmed",
+  "in_progress",
   "completed",
-  "pending",
   "cancelled",
 ] as const;
 
@@ -56,99 +52,6 @@ export const specialties: Specialty[] = [
     name: "Dermatologist",
     doctor_id: "d3",
     price: 400,
-  },
-];
-
-const appointmentsOct2026: Appointment[] = [
-  {
-    id: "a1",
-    date: "2026-10-05",
-    start_time: "09:00",
-    end_time: "09:30",
-    status: "completed",
-    reason: "Follow-up",
-    patient: { id: "1", name: "John Smith", age: 45, gender: "Male" },
-    doctor: doctors[0],
-    clinic_id: "c1",
-  },
-  {
-    id: "a2",
-    date: "2026-10-05",
-    start_time: "10:00",
-    end_time: "10:30",
-    status: "completed",
-    reason: "Headache",
-    patient: { id: "2", name: "Emily Johnson", age: 32, gender: "Female" },
-    doctor: doctors[1],
-    clinic_id: "c1",
-  },
-  {
-    id: "a3",
-    date: "2026-10-08",
-    start_time: "11:00",
-    end_time: "11:30",
-    status: "pending",
-    reason: "Check-up",
-    patient: { id: "3", name: "Michael Davis", age: 52, gender: "Male" },
-    doctor: doctors[0],
-    clinic_id: "c1",
-  },
-];
-
-export const appointmentsNov2026: Appointment[] = [
-  {
-    id: "b1",
-    date: "2026-11-03",
-    start_time: "09:30",
-    end_time: "10:00",
-    status: "completed",
-    reason: "Consultation",
-    patient: { id: "4", name: "Olivia Brown", age: 27, gender: "Female" },
-    doctor: doctors[2],
-    clinic_id: "c1",
-  },
-  {
-    id: "b2",
-    date: "2026-11-10",
-    start_time: "14:00",
-    end_time: "14:30",
-    status: "pending",
-    reason: "Follow-up",
-    patient: { id: "5", name: "David Wilson", age: 40, gender: "Male" },
-    doctor: doctors[1],
-    clinic_id: "c1",
-  },
-];
-
-const appointmentsDec2026: Appointment[] = [
-  {
-    id: "c1",
-    date: "2026-12-05",
-    start_time: "08:30",
-    end_time: "09:00",
-    status: "completed",
-    reason: "Regular Checkup",
-    patient: { id: "6", name: "Sarah Miller", age: 36, gender: "Female" },
-    doctor: doctors[0],
-    clinic_id: "c1",
-  },
-];
-
-export const appointmentsMonth: AppointmentMonth[] = [
-  {
-    start: "2026-10-01",
-    end: "2026-10-31",
-    appointments: appointmentsOct2026,
-  },
-  {
-    start: "2026-11-01",
-    end: "2026-11-30",
-    appointments: appointmentsNov2026,
-  },
-  {
-    start: "2026-12-01",
-    end: "2026-12-31",
-    appointments: appointmentsDec2026,
   },
 ];
 

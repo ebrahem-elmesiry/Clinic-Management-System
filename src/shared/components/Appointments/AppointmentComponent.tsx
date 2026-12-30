@@ -3,19 +3,23 @@
 import AppointmentTable from "@/shared/components/Tables/AppointmentTable";
 import AppointmentHeader from "./AppointmentHeader";
 import { Loader2 } from "lucide-react";
-import { Appointment } from "@/shared/types/appointment";
+import type { AppointmentListRecord } from "@/shared/types/appointment";
+import type { CancellationReason } from "@/shared/validation/appointment";
 
 interface AppointmentComponentProps {
-  appointments: Appointment[];
-  onCancel: (id: string) => void;
-  pending: boolean;
+  appointments: AppointmentListRecord[];
+  onCancel: (
+    appointmentId: string,
+    reason?: CancellationReason,
+  ) => Promise<boolean>;
+  pending?: boolean;
   startAppointment: (id: string) => void;
 }
 
 export default function AppointmentComponent({
   appointments,
   onCancel,
-  pending,
+  pending = false,
   startAppointment,
 }: AppointmentComponentProps) {
   return (

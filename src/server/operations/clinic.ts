@@ -27,10 +27,10 @@ function normalizeClinic(row: ClinicSettings): ClinicSettings {
 
 /**
  * Reads the single clinic row.
- * Runs as the logged-in admin; RLS still applies.
+ * All active roles can read clinic settings; RLS still applies.
  */
 export async function getClinic(): Promise<ClinicSettings> {
-  const { supabase } = await requireActor(["admin"]);
+  const { supabase } = await requireActor();
 
   const { data, error } = await supabase
     .from("clinic")

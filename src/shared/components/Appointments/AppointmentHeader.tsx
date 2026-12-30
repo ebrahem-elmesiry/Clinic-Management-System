@@ -1,27 +1,40 @@
 "use client";
 
+import { useTransition } from "react";
 import { ChevronLeft, ChevronRight } from "lucide-react";
 import { addMonths, format, parse, startOfMonth } from "date-fns";
 import { usePathname, useRouter, useSearchParams } from "next/navigation";
+import { getCurrentClinicMonth } from "@/shared/utils/appointment";
 
 interface AppointmentHeaderProps {
   pending?: boolean;
 }
 
+const MONTH_PATTERN = /^\d{4}-(0[1-9]|1[0-2])$/;
+
 export default function AppointmentHeader({ pending }: AppointmentHeaderProps) {
   const router = useRouter();
   const pathname = usePathname();
   const searchParams = useSearchParams();
+  const [isPending, startTransition] = useTransition();
 
   const monthParam = searchParams.get("month");
-  const currentMonth = monthParam
-    ? parse(monthParam, "yyyy-MM", new Date())
-    : new Date();
+  const currentMonth = parse(
+    monthParam && MONTH_PATTERN.test(monthParam)
+      ? monthParam
+      : getCurrentClinicMonth(),
+    "yyyy-MM",
+    new Date(),
+  );
+  const isBusy = Boolean(pending) || isPending;
 
   function updateMonth(date: Date) {
     const params = new URLSearchParams(searchParams.toString());
     params.set("month", format(date, "yyyy-MM"));
-    router.replace(`${pathname}?${params.toString()}`, { scroll: false });
+
+    startTransition(() => {
+      router.replace(`${pathname}?${params.toString()}`, { scroll: false });
+    });
   }
 
   function goPrev() {
@@ -33,7 +46,9 @@ export default function AppointmentHeader({ pending }: AppointmentHeaderProps) {
   }
 
   function goToday() {
-    updateMonth(startOfMonth(new Date()));
+    updateMonth(
+      startOfMonth(parse(getCurrentClinicMonth(), "yyyy-MM", new Date())),
+    );
   }
 
   return (
@@ -44,7 +59,7 @@ export default function AppointmentHeader({ pending }: AppointmentHeaderProps) {
       <div className="flex items-center gap-2">
         <button
           type="button"
-          disabled={pending}
+          disabled={isBusy}
           onClick={goPrev}
           className="p-2 rounded-lg hover:bg-gray-100 dark:hover:bg-gray-700 disabled:cursor-not-allowed disabled:opacity-50"
         >
@@ -52,7 +67,7 @@ export default function AppointmentHeader({ pending }: AppointmentHeaderProps) {
         </button>
         <button
           type="button"
-          disabled={pending}
+          disabled={isBusy}
           onClick={goToday}
           className="px-4 py-2 text-sm border border-gray-300 dark:border-gray-600 rounded-lg hover:bg-gray-50 dark:hover:bg-gray-700 disabled:cursor-not-allowed disabled:opacity-50"
         >
@@ -60,7 +75,7 @@ export default function AppointmentHeader({ pending }: AppointmentHeaderProps) {
         </button>
         <button
           type="button"
-          disabled={pending}
+          disabled={isBusy}
           onClick={goNext}
           className="p-2 rounded-lg hover:bg-gray-100 dark:hover:bg-gray-700 disabled:cursor-not-allowed disabled:opacity-50"
         >

@@ -107,6 +107,35 @@ EXCEPTION
 END;
 $$;
 
+CREATE OR REPLACE FUNCTION public._rpc_capture_jsonb_id(
+  p_name text,
+  p_sql text,
+  p_key text
+)
+RETURNS void
+LANGUAGE plpgsql
+AS $$
+DECLARE
+  v_payload jsonb;
+  v_value uuid;
+BEGIN
+  EXECUTE p_sql INTO v_payload;
+  v_value := (v_payload->>'id')::uuid;
+
+  INSERT INTO public._rpc_test_ids (key, value)
+  VALUES (p_key, v_value)
+  ON CONFLICT (key) DO UPDATE SET value = EXCLUDED.value;
+
+  INSERT INTO public._rpc_test_results (check_name, actual, expected, status)
+  VALUES (p_name, 'id captured', 'id captured', 'PASS');
+EXCEPTION
+  WHEN OTHERS THEN
+    INSERT INTO public._rpc_test_results
+      (check_name, actual, expected, status, details)
+    VALUES (p_name, SQLERRM, 'id captured', 'FAIL', SQLSTATE);
+END;
+$$;
+
 CREATE OR REPLACE FUNCTION public._rpc_expect_error(
   p_name text,
   p_sql text,
@@ -138,6 +167,7 @@ $$;
 GRANT EXECUTE ON FUNCTION public._rpc_check_value(text, text, text) TO authenticated;
 GRANT EXECUTE ON FUNCTION public._rpc_expect_success(text, text) TO authenticated;
 GRANT EXECUTE ON FUNCTION public._rpc_capture_uuid(text, text, text) TO authenticated;
+GRANT EXECUTE ON FUNCTION public._rpc_capture_jsonb_id(text, text, text) TO authenticated;
 GRANT EXECUTE ON FUNCTION public._rpc_expect_error(text, text, text) TO authenticated;
 
 -- ------------------------------------------------------------
@@ -383,7 +413,7 @@ RESET ROLE;
 SELECT set_config('request.jwt.claims', '{"sub":"11111111-1111-1111-1111-111111111111"}', true);
 SET LOCAL ROLE authenticated;
 
-SELECT public._rpc_capture_uuid(
+SELECT public._rpc_capture_jsonb_id(
   'patient_creates_appointment',
   $q$SELECT public.create_appointment(
     '99999999-9999-9999-9999-999999999991'::uuid,
@@ -394,7 +424,7 @@ SELECT public._rpc_capture_uuid(
   'appt1'
 );
 
-SELECT public._rpc_capture_uuid(
+SELECT public._rpc_capture_jsonb_id(
   'patient_creates_second_appointment',
   $q$SELECT public.create_appointment(
     '99999999-9999-9999-9999-999999999991'::uuid,
@@ -405,7 +435,7 @@ SELECT public._rpc_capture_uuid(
   'appt2'
 );
 
-SELECT public._rpc_capture_uuid(
+SELECT public._rpc_capture_jsonb_id(
   'patient_creates_fourth_appointment',
   $q$SELECT public.create_appointment(
     '99999999-9999-9999-9999-999999999991'::uuid,
@@ -416,7 +446,7 @@ SELECT public._rpc_capture_uuid(
   'appt5'
 );
 
-SELECT public._rpc_capture_uuid(
+SELECT public._rpc_capture_jsonb_id(
   'patient_creates_sixth_appointment',
   $q$SELECT public.create_appointment(
     '99999999-9999-9999-9999-999999999991'::uuid,
@@ -574,7 +604,7 @@ RESET ROLE;
 SELECT set_config('request.jwt.claims', '{"sub":"22222222-2222-2222-2222-222222222222"}', true);
 SET LOCAL ROLE authenticated;
 
-SELECT public._rpc_capture_uuid(
+SELECT public._rpc_capture_jsonb_id(
   'patient_b_creates_appointment',
   $q$SELECT public.create_appointment(
     '99999999-9999-9999-9999-999999999991'::uuid,

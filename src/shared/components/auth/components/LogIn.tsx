@@ -56,9 +56,9 @@ export default function LogIn({
           </div>
         </div>
 
-        <Button variant={"link"} type="button" className="pl-0">
+        {/* <Button variant={"link"} type="button" className="pl-0">
           Forgot password?
-        </Button>
+        </Button> */}
 
         <Button type="submit" className="w-full" disabled={pending}>
           {pending ? "Signing in..." : "Sign In"}

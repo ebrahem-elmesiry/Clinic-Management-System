@@ -14,6 +14,8 @@ const statusBadgeVariants = cva("px-3 py-1 rounded-full text-xs font-medium", {
         "bg-blue-100 text-blue-700 dark:bg-blue-900/40 dark:text-blue-300",
       "in-progress":
         "bg-blue-100 text-blue-700 dark:bg-blue-900/40 dark:text-blue-300",
+      in_progress:
+        "bg-blue-100 text-blue-700 dark:bg-blue-900/40 dark:text-blue-300",
       pending:
         "bg-orange-100 text-orange-700 dark:bg-orange-900/40 dark:text-orange-300",
       cancelled: "bg-red-100 text-red-700 dark:bg-red-900/40 dark:text-red-300",
@@ -56,7 +58,8 @@ export default function StatusBadge({
       className={cn(statusBadgeVariants({ status: status as any }), className)}
       {...props}
     >
-      {status.slice(0, 1).toLocaleUpperCase() + status.slice(1)}
+      {status.slice(0, 1).toLocaleUpperCase() +
+        status.slice(1).replace(/_/g, " ")}
     </span>
   );
 }
