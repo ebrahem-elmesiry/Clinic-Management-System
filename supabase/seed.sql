@@ -80,7 +80,7 @@ VALUES
     extensions.crypt('Patient12345', extensions.gen_salt('bf')),
     NULL,
     -- GoTrue stores phone numbers without the leading "+" (normalized digits).
-    '201012345678',
+    '201012345676',
     now(),
     '',
     '',

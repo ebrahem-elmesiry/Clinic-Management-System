@@ -37,3 +37,11 @@ next-env.d.ts
 *.node
 
 .agents/
+
+# local ai skills tooling
+.claude/
+install-official-skills.ps1
+install-official-skills.sh
+skills-lock.json
+README-AR.md
+docs/clinic-plan.md
