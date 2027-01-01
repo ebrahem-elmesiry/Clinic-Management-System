@@ -1,5 +1,6 @@
 import type {
   AppointmentListStatus,
+  CancellationReason,
   CreateAppointmentInput,
 } from "@/shared/validation/appointment";
 import type { UserRole } from "./Roletype";
@@ -71,6 +72,16 @@ export interface AppointmentListRecord
   patient_name: string;
   doctor_name: string;
   specialty_name: string;
+}
+
+export interface AppointmentTableSharedProps {
+  appointments: AppointmentListRecord[];
+  onCancel: (
+    appointmentId: string,
+    reason?: CancellationReason,
+  ) => Promise<boolean>;
+  startAppointment: (id: string) => void | Promise<void>;
+  startingId: string | null;
 }
 
 

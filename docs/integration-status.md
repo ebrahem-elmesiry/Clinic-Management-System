@@ -5,6 +5,7 @@ Update this file after each connected flow. Do not mark a flow complete until it
 | Flow | Frontend entry | Backend contract | Status | Remaining gap |
 | --- | --- | --- | --- | --- |
 | Appointments + Patient (list, filters, month navigation, booking, cancel) | `src/shared/components/Appointments/*`, `src/shared/components/Tables/AppointmentTable.tsx`, `src/role/patient/modals/addNewAppointment/*`, `src/app/(shell)/appointments/actions.ts`, `page-data.ts` | `get_appointments(text, text, uuid, text)`, `create_appointment(uuid, date, time, text)`, `cancel_appointment(uuid, text)`, `get_booked_times(uuid, date)`, `get_patient_booking_specialties()`, `get_appointment_filter_specialties()`, `get_doctor_specialty_options(uuid)`, `get_clinic` (operation) | Connected — `npm run typecheck` passes; runtime DB/UI verification pending | Docker daemon was not running, so `0006_appointments_integration.sql` and the live RPC/UI paths were not executed. Follow-up booking dialog path still uses the existing mock/context data by decision. Doctor "Start Visit" / visit-notes flow is unchanged (not part of this flow). |
+| Notifications list + Mark as Read + Doctor Start | `src/shared/components/Navbar/NotificationsMenu.tsx`, `src/shared/hooks/NotificationMenuHook.ts`, `src/shared/components/Tables/AppointmentTable.tsx` (+ `AppointmentRow`, `AppointmentActions`, `AdminCancelDialog`, `CancelledAppointmentInfo`), `src/shared/hooks/appointments/AppointmentTableHook.ts`, `src/shared/hooks/appointments/useAppointmentsPage.ts`, `src/app/(shell)/appointments/actions.ts`, `src/app/(shell)/notifications/actions.ts` | `notifications` table read/update `is_read` under RLS (own rows), `start_appointment(uuid)` | Connected — `npm run typecheck` passes; runtime DB/UI verification pending | Notification preferences, appointment highlighting from URL, and message text changes are deferred. Clicking a notification marks it read (optimistic update + rollback on error); appointment notifications also go to the role appointments page without filters. Doctor Start calls `start_appointment` only for `confirmed`; `in_progress` navigates to visit-notes directly. `visit-notes` page still renders mock patient data. |
 
 ## Connected in this flow
 
@@ -86,6 +87,35 @@ Update this file after each connected flow. Do not mark a flow complete until it
 - 2026-12-27: booking dialog keeps Follow-up path working with existing mock/context props; real Backend booking is only for Patient `regular` appointments.
 - 2026-12-27: booking reason is optional and comes from the selected UI `Appointment Type` value or `null`; patient name uses authenticated profile name and is disabled in the patient dialog.
 - 2027-01-01: `follow_up_created` recipients are Patient + Admin only; Doctor is not notified. This matches the current `complete_visit` RPC and the corrected plan.
+
+## Notifications + Doctor Start
+
+### Files changed
+
+- `src/shared/types/notification.d.ts`
+- `src/server/operations/notifications.ts`
+- `src/app/(shell)/notifications/actions.ts`
+- `src/shared/components/Navbar/NotificationsMenu.tsx`
+- `src/app/(shell)/appointments/actions.ts`
+- `src/shared/hooks/appointments/useAppointmentsPage.ts`
+- `src/shared/components/Appointments/AppointmentsPage.tsx`, `AppointmentComponent.tsx`
+- `src/shared/components/Tables/AppointmentTable.tsx`, `AppointmentRow.tsx`, `AppointmentActions.tsx`, `AdminCancelDialog.tsx`, `CancelledAppointmentInfo.tsx`
+
+### Behavior
+
+- `NotificationsMenu` loads the logged-in user's notifications through a Server Action -> server operation; RLS limits rows to `profile_id = auth.uid()` and ordering is newest first.
+- Notification type maps to icon/color; unread rows have a dot/background and the bell dot shows only when unread notifications exist. Loading, empty, and error/Retry states are shown.
+- Appointment notifications (`appointment_created`, `appointment_cancelled`, `follow_up_created` with `appointment_id`) navigate to the current role's appointments page (`/patient|doctor|admin/appointments`). No filters/highlight yet.
+- Clicking any unread notification calls `markNotificationReadAction` -> `markNotificationRead` (RLS update of `is_read` only), updates the list optimistically, rolls back with a toast on failure, and reduces the unread count immediately.
+- Notification preferences remain deferred.
+- Doctor "Start Visit" (`confirmed`) calls `startAppointmentAction` -> `start_appointment`; on success navigates to `/doctor/visit-notes?appointment_id=<id>`. Errors are toasted and the row remains unchanged.
+- `in_progress` rows show "Continue Visit" and navigate to visit-notes without calling `start_appointment` again.
+- `start_appointment` remains the authority for state/ownership/time-window checks.
+
+### Checks
+
+- `npm run typecheck` — passed (0 errors).
+- Not run: live DB/UI verification.
 
 ## Known mismatches
 

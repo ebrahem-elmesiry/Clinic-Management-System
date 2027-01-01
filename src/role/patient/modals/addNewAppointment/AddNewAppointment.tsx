@@ -103,7 +103,7 @@ export default function AddNewAppointmentModal(
             <div>
               <Label htmlFor="specialty">Specialty</Label>
               {isLoadingBooking ? (
-                <div className="mt-2 flex h-9 w-full items-center gap-2 rounded-md border border-input bg-input-background px-3 text-sm text-muted-foreground">
+                <div className="mt-2 flex h-9 w-full items-center gap-2 rounded-md border border-input bg-input-background dark:bg-input/30 px-3 text-sm text-muted-foreground">
                   <Loader2 className="h-4 w-4 animate-spin" />
                   <span>Loading specialties...</span>
                 </div>

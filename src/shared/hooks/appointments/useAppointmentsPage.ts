@@ -4,7 +4,10 @@ import { useEffect, useState } from "react";
 import { useRouter, useSearchParams } from "next/navigation";
 import { toast } from "sonner";
 import { useAuth } from "@/providers/AuthProvider";
-import { cancelAppointmentAction } from "@/app/(shell)/appointments/actions";
+import {
+  cancelAppointmentAction,
+  startAppointmentAction,
+} from "@/app/(shell)/appointments/actions";
 import type { AppointmentListRecord } from "@/shared/types/appointment";
 import type { CancellationReason } from "@/shared/validation/appointment";
 import { getCurrentClinicMonth } from "@/shared/utils/appointment";
@@ -19,6 +22,7 @@ export default function useAppointmentsPage(
   const { role, actor } = useAuth();
   const [appointments, setAppointments] =
     useState<AppointmentListRecord[]>(initialAppointments);
+  const [startingId, setStartingId] = useState<string | null>(null);
 
   useEffect(() => {
     setAppointments(initialAppointments);
@@ -118,12 +122,35 @@ export default function useAppointmentsPage(
     }
   }
 
-  function handleStart(appointmentId: string) {
-    router.push(`/doctor/visit-notes?appointment_id=${appointmentId}`);
+  async function handleStart(appointmentId: string) {
+    const appointment = appointments.find((item) => item.id === appointmentId);
+    if (!appointment) return;
+
+    if (appointment.status === "in_progress") {
+      router.push(`/doctor/visit-notes?appointment_id=${appointmentId}`);
+      return;
+    }
+
+    if (appointment.status !== "confirmed" || startingId) return;
+
+    setStartingId(appointmentId);
+    try {
+      const result = await startAppointmentAction({ appointmentId });
+      if (!result.success) {
+        toast.error(result.error);
+        return;
+      }
+      router.push(`/doctor/visit-notes?appointment_id=${appointmentId}`);
+    } catch {
+      toast.error("An unexpected error occurred");
+    } finally {
+      setStartingId(null);
+    }
   }
 
   return {
     appointments,
+    startingId,
     handleCreated,
     handleCancel,
     handleStart,

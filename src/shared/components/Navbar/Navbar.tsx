@@ -3,7 +3,7 @@
 import NavbarSearch from "./NavbarSearch/NavbarSearch";
 import DarkModeToggle from "./DarkModeToggle";
 import MobileSidebar from "../sidebar/MobileSidebar";
-// import NotificationsMenu from "./NotificationsMenu";
+import NotificationsMenu from "./NotificationsMenu";
 import ProfileMenu from "./ProfileMenu";
 
 export default function Navbar() {
@@ -19,7 +19,7 @@ export default function Navbar() {
         {/* Right side - Dark Mode, Notifications & Profile */}
         <div className="flex items-center gap-4">
           <DarkModeToggle />
-          {/* <NotificationsMenu /> */}
+          <NotificationsMenu />
           <ProfileMenu />
         </div>
       </div>

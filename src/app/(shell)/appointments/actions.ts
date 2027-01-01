@@ -8,6 +8,7 @@ import {
   createAppointment,
   getBookedTimes,
   getPatientBookingSpecialties,
+  startAppointment,
 } from "@/server/operations/appointments";
 import type { ClinicSettings } from "@/role/admin/validations/settings/validation";
 import type {
@@ -26,6 +27,10 @@ export type CreateAppointmentActionResult =
   | { success: false; error: string };
 
 export type CancelAppointmentActionResult =
+  | { success: true }
+  | { success: false; error: string };
+
+export type StartAppointmentActionResult =
   | { success: true }
   | { success: false; error: string };
 
@@ -48,18 +53,12 @@ function toErrorMessage(error: unknown): string {
   return "An unexpected error occurred";
 }
 
-function revalidateAppointmentPages() {
-  revalidatePath("/patient/appointments");
-  revalidatePath("/doctor/appointments");
-  revalidatePath("/admin/appointments");
-}
-
 export async function createAppointmentAction(
   input: CreateAppointmentInput,
 ): Promise<CreateAppointmentActionResult> {
   try {
     const appointment = await createAppointment(input);
-    revalidateAppointmentPages();
+    revalidatePath("/patient/appointments");
     return { success: true, appointment };
   } catch (error) {
     return { success: false, error: toErrorMessage(error) };
@@ -71,7 +70,18 @@ export async function cancelAppointmentAction(
 ): Promise<CancelAppointmentActionResult> {
   try {
     await cancelAppointment(input);
-    revalidateAppointmentPages();
+    return { success: true };
+  } catch (error) {
+    return { success: false, error: toErrorMessage(error) };
+  }
+}
+
+export async function startAppointmentAction(input: {
+  appointmentId: string;
+}): Promise<StartAppointmentActionResult> {
+  try {
+    await startAppointment(input.appointmentId);
+    revalidatePath("/doctor/appointments");
     return { success: true };
   } catch (error) {
     return { success: false, error: toErrorMessage(error) };
