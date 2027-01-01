@@ -85,6 +85,7 @@ Update this file after each connected flow. Do not mark a flow complete until it
 - 2026-12-27: `getClinic` is available to all active roles so the patient booking dialog can use real clinic working days/hours.
 - 2026-12-27: booking dialog keeps Follow-up path working with existing mock/context props; real Backend booking is only for Patient `regular` appointments.
 - 2026-12-27: booking reason is optional and comes from the selected UI `Appointment Type` value or `null`; patient name uses authenticated profile name and is disabled in the patient dialog.
+- 2027-01-01: `follow_up_created` recipients are Patient + Admin only; Doctor is not notified. This matches the current `complete_visit` RPC and the corrected plan.
 
 ## Known mismatches
 
