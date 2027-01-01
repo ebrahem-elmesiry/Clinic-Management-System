@@ -20,7 +20,7 @@ export default function AppointmentsPage({
   initialAppointments,
   filterSpecialties = [],
 }: AppointmentsPageProps) {
-  const { appointments, handleCreated, handleCancel, handleStart } =
+  const { appointments, startingId, handleCreated, handleCancel, handleStart } =
     useAppointmentsPage(initialAppointments);
 
   return (
@@ -40,6 +40,7 @@ export default function AppointmentsPage({
 
       <AppointmentComponent
         startAppointment={handleStart}
+        startingId={startingId}
         appointments={appointments}
         onCancel={handleCancel}
       />
